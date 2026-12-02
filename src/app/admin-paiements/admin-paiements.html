@@ -1,0 +1,308 @@
+<main class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full">
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+        Paiements
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Suivez les encaissements et les règlements des locations.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openAddForm()"
+      class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-accent hover:text-on-accent transition-colors"
+    >
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+      <span>Enregistrer un paiement</span>
+    </button>
+  </div>
+
+  <!-- Payment Stats -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant"
+        >Encaissements confirmés</span
+      >
+      <strong class="font-headline text-headline-sm text-success tabular-nums">{{
+        formatAriary(kpis().received)
+      }}</strong>
+    </article>
+    <article class="bg-surface-container border border-accent rounded-xs p-lg flex flex-col gap-xs">
+      <span class="font-mono text-mono-sm uppercase text-warning">En attente</span>
+      <strong class="font-headline text-headline-sm text-warning tabular-nums">{{
+        formatAriary(kpis().pendingAmount)
+      }}</strong>
+      <span class="font-mono text-mono-sm text-warning">{{ kpis().pendingCount }} paiement(s)</span>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Transactions</span>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        payments().length
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Remboursements</span>
+      <strong class="font-headline text-headline-md text-error tabular-nums">{{
+        kpis().refundedCount
+      }}</strong>
+    </article>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-surface-container border border-outline rounded-xs p-lg">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-md items-end">
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Rechercher</span>
+        <input
+          type="search"
+          placeholder="Client, référence, demande…"
+          [value]="search()"
+          (input)="onSearch($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        />
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant"
+          >Moyen de paiement</span
+        >
+        <select
+          [value]="methodFilter()"
+          (change)="onMethodChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Toutes">Toutes</option>
+          @for (method of methods; track method) {
+            <option [value]="method">{{ method }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+        <select
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Tous">Tous</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="min-h-[44px] px-md border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface hover:border-primary"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </section>
+
+  <!-- Add / Edit Payment Form -->
+  @if (formOpen()) {
+    <section
+      class="bg-surface-container border border-accent rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex items-center justify-between border-b border-outline pb-md">
+        <div>
+          <span class="font-mono text-mono-sm uppercase text-warning">Transaction</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            {{ editingId() !== null ? 'Modifier le paiement' : 'Enregistrer un paiement' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Fermer le formulaire"
+          (click)="closeForm()"
+          class="w-10 h-10 inline-flex items-center justify-center border border-outline rounded-xs hover:border-primary"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Client</span>
+          <input
+            type="text"
+            formControlName="client"
+            placeholder="Nom du client"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.client.touched && form.controls.client.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le client est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Référence de la demande</span
+          >
+          <input
+            type="text"
+            formControlName="requestRef"
+            placeholder="Ex : AUR-2026-041"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.requestRef.touched && form.controls.requestRef.invalid) {
+            <span class="font-mono text-mono-sm text-error">La référence est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Montant (Ar)</span
+          >
+          <input
+            type="number"
+            formControlName="amount"
+            min="1"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.amount.touched && form.controls.amount.invalid) {
+            <span class="font-mono text-mono-sm text-error">Indiquez un montant valide.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Moyen de paiement</span
+          >
+          <select
+            formControlName="method"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (method of methods; track method) {
+              <option [value]="method">{{ method }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Date</span>
+          <input
+            type="date"
+            formControlName="date"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.date.touched && form.controls.date.invalid) {
+            <span class="font-mono text-mono-sm text-error">La date est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+          <select
+            formControlName="status"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <div class="md:col-span-3 flex justify-end gap-sm pt-md border-t border-outline">
+          <button
+            type="button"
+            (click)="closeForm()"
+            class="min-h-[44px] px-lg border border-outline-strong rounded-xs font-label text-label-lg uppercase text-on-surface"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase hover:bg-accent hover:text-on-accent"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Payments Table -->
+  <section class="bg-surface-container border border-outline rounded-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant"
+          >
+            <th class="py-md px-lg">Référence</th>
+            <th class="py-md px-lg">Client</th>
+            <th class="py-md px-lg hidden md:table-cell">Demande</th>
+            <th class="py-md px-lg hidden lg:table-cell">Date</th>
+            <th class="py-md px-lg hidden sm:table-cell">Moyen</th>
+            <th class="py-md px-lg">Montant</th>
+            <th class="py-md px-lg">Statut</th>
+            <th class="py-md px-lg text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline font-body text-body-sm">
+          @for (payment of filteredPayments(); track payment.id) {
+            <tr class="hover:bg-surface-container-low">
+              <td class="py-md px-lg font-mono text-mono-sm text-on-surface">
+                {{ payment.reference }}
+              </td>
+              <td class="py-md px-lg text-on-surface">{{ payment.client }}</td>
+              <td
+                class="py-md px-lg hidden md:table-cell font-mono text-mono-sm text-on-surface-variant"
+              >
+                {{ payment.requestRef }}
+              </td>
+              <td class="py-md px-lg hidden lg:table-cell text-on-surface-variant">
+                {{ formatDate(payment.date) }}
+              </td>
+              <td class="py-md px-lg hidden sm:table-cell text-on-surface-variant">
+                {{ payment.method }}
+              </td>
+              <td class="py-md px-lg font-mono text-mono-sm text-warning tabular-nums">
+                {{ formatAriary(payment.amount) }}
+              </td>
+              <td class="py-md px-lg">
+                <span
+                  [class]="
+                    'px-sm py-xs font-mono text-label-sm uppercase rounded-xs ' +
+                    statusClass(payment.status)
+                  "
+                >
+                  {{ payment.status }}
+                </span>
+              </td>
+              <td class="py-md px-lg text-right">
+                <div class="inline-flex items-center gap-xs">
+                  <button
+                    type="button"
+                    (click)="openEditForm(payment)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-warning hover:border-accent"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deletePayment(payment)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-error hover:border-error"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="8"
+                class="py-xl px-lg text-center font-body text-body-sm text-on-surface-variant"
+              >
+                Aucun paiement ne correspond à vos filtres.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

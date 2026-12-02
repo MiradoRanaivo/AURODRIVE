@@ -1,0 +1,318 @@
+<main class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full">
+  <!-- Title & Primary Action -->
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+        Véhicules
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Gérez la flotte automobile AURODRIVE.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="openAddForm()"
+      class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-accent hover:text-on-accent transition-colors"
+    >
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+      <span>Ajouter un véhicule</span>
+    </button>
+  </div>
+
+  <!-- Secondary Fleet Stats -->
+  <section aria-label="Statistiques flotte" class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Total véhicules</span>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        kpis().total
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Disponibles</span>
+      <strong class="font-headline text-headline-md text-success tabular-nums">{{
+        kpis().available
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Loués</span>
+      <strong class="font-headline text-headline-md text-warning tabular-nums">{{
+        kpis().rented
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">En maintenance</span>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        kpis().maintenance
+      }}</strong>
+    </article>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-surface-container border border-outline rounded-xs p-lg">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-md items-end">
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Rechercher</span>
+        <input
+          type="search"
+          placeholder="Nom ou marque…"
+          [value]="search()"
+          (input)="onSearch($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        />
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Catégorie</span>
+        <select
+          [value]="categoryFilter()"
+          (change)="onCategoryChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Toutes">Toutes</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant"
+          >Disponibilité</span
+        >
+        <select
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Tous">Tous les statuts</option>
+          @for (status of vehicleStatuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="min-h-[44px] px-md border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface hover:border-primary"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </section>
+
+  <!-- Add / Edit Vehicle Panel (Progressive Disclosure) -->
+  @if (formOpen()) {
+    <section
+      id="vehicle-form-panel"
+      class="bg-surface-container border border-accent rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex items-center justify-between border-b border-outline pb-md">
+        <div>
+          <span class="font-mono text-mono-sm uppercase text-warning">Fiche flotte</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            {{ editingId() !== null ? 'Modifier un véhicule' : 'Ajouter un véhicule' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Fermer le formulaire"
+          (click)="closeForm()"
+          class="w-10 h-10 inline-flex items-center justify-center border border-outline rounded-xs hover:border-primary"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Marque</span>
+          <input
+            type="text"
+            formControlName="brand"
+            placeholder="Ex : Porsche"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.brand.touched && form.controls.brand.invalid) {
+            <span class="font-mono text-mono-sm text-error">La marque est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Modèle</span>
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Ex : 718 Cayman"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le modèle est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Catégorie</span>
+          <select
+            formControlName="category"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Prix par jour (Ar)</span
+          >
+          <input
+            type="number"
+            formControlName="price"
+            placeholder="450000"
+            min="1"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            <span class="font-mono text-mono-sm text-error">Indiquez un prix valide.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Places</span>
+          <input
+            type="number"
+            formControlName="seats"
+            min="2"
+            max="9"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.seats.touched && form.controls.seats.invalid) {
+            <span class="font-mono text-mono-sm text-error">Entre 2 et 9 places.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Disponibilité</span
+          >
+          <select
+            formControlName="status"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (status of vehicleStatuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <div class="md:col-span-3 flex justify-end gap-sm pt-md border-t border-outline">
+          <button
+            type="button"
+            (click)="closeForm()"
+            class="min-h-[44px] px-lg border border-outline-strong rounded-xs font-label text-label-lg uppercase text-on-surface"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase hover:bg-accent hover:text-on-accent"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Vehicles Table -->
+  <section class="bg-surface-container border border-outline rounded-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant"
+          >
+            <th class="py-md px-lg">Véhicule</th>
+            <th class="py-md px-lg hidden md:table-cell">Catégorie</th>
+            <th class="py-md px-lg">Prix / jour</th>
+            <th class="py-md px-lg hidden sm:table-cell">Places</th>
+            <th class="py-md px-lg">Disponibilité</th>
+            <th class="py-md px-lg text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline font-body text-body-sm">
+          @for (vehicle of filteredVehicles(); track vehicle.id) {
+            <tr class="hover:bg-surface-container-low">
+              <td class="py-md px-lg">
+                <div class="flex items-center gap-md">
+                  <span
+                    class="w-14 h-10 bg-surface-variant border border-outline rounded-xs hidden sm:flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span class="material-symbols-outlined text-title-lg text-warning"
+                      >directions_car</span
+                    >
+                  </span>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface">{{ vehicle.name }}</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">{{
+                      vehicle.brand
+                    }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="py-md px-lg hidden md:table-cell text-on-surface-variant">
+                {{ vehicle.category }}
+              </td>
+              <td class="py-md px-lg font-mono text-mono-sm text-warning tabular-nums">
+                {{ formatAriary(vehicle.price) }}
+              </td>
+              <td class="py-md px-lg hidden sm:table-cell font-mono text-mono-sm tabular-nums">
+                {{ vehicle.seats }}
+              </td>
+              <td class="py-md px-lg">
+                <span
+                  [class]="
+                    'px-sm py-xs font-mono text-label-sm uppercase rounded-xs ' +
+                    statusClass(vehicle.status)
+                  "
+                >
+                  {{ vehicle.status }}
+                </span>
+              </td>
+              <td class="py-md px-lg text-right">
+                <div class="inline-flex items-center gap-xs">
+                  <button
+                    type="button"
+                    (click)="openEditForm(vehicle)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-warning hover:border-accent"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteVehicle(vehicle)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-error hover:border-error"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="6"
+                class="py-xl px-lg text-center font-body text-body-sm text-on-surface-variant"
+              >
+                Aucun véhicule ne correspond à vos filtres.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,321 @@
+<main class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full">
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+        Clients
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Gérez les clients de la plateforme AURODRIVE.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openAddForm()"
+      class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-accent hover:text-on-accent transition-colors"
+    >
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+      <span>Ajouter un client</span>
+    </button>
+  </div>
+
+  <!-- Client Stats -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Total clients</span>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        kpis().total
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Actifs</span>
+      <strong class="font-headline text-headline-md text-success tabular-nums">{{
+        kpis().active
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Inactifs</span>
+      <strong class="font-headline text-headline-md text-on-surface-variant tabular-nums">{{
+        kpis().inactive
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant"
+        >Locations cumulées</span
+      >
+      <strong class="font-headline text-headline-md text-warning tabular-nums">{{
+        kpis().rentals
+      }}</strong>
+    </article>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-surface-container border border-outline rounded-xs p-lg">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-md items-end">
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Rechercher</span>
+        <input
+          type="search"
+          placeholder="Nom, e-mail, référence…"
+          [value]="search()"
+          (input)="onSearch($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        />
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Ville</span>
+        <select
+          [value]="cityFilter()"
+          (change)="onCityChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Toutes">Toutes</option>
+          @for (city of cities; track city) {
+            <option [value]="city">{{ city }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+        <select
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Tous">Tous</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="min-h-[44px] px-md border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface hover:border-primary"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </section>
+
+  <!-- Add / Edit Client Form -->
+  @if (formOpen()) {
+    <section
+      class="bg-surface-container border border-accent rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex items-center justify-between border-b border-outline pb-md">
+        <div>
+          <span class="font-mono text-mono-sm uppercase text-warning">Fiche client</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            {{ editingId() !== null ? 'Modifier le client' : 'Ajouter un client' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Fermer le formulaire"
+          (click)="closeForm()"
+          class="w-10 h-10 inline-flex items-center justify-center border border-outline rounded-xs hover:border-primary"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Nom complet</span
+          >
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Ex : Lova Andriana"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le nom est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">E-mail</span>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="client@exemple.mg"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="font-mono text-mono-sm text-error">Indiquez un e-mail valide.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Téléphone</span>
+          <input
+            type="tel"
+            formControlName="phone"
+            placeholder="+261 34 00 000 00"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le téléphone est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Ville</span>
+          <select
+            formControlName="city"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (city of cities; track city) {
+              <option [value]="city">{{ city }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Locations</span>
+          <input
+            type="number"
+            formControlName="rentals"
+            min="0"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.rentals.touched && form.controls.rentals.invalid) {
+            <span class="font-mono text-mono-sm text-error">Valeur invalide.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Client depuis</span
+          >
+          <input
+            type="date"
+            formControlName="since"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.since.touched && form.controls.since.invalid) {
+            <span class="font-mono text-mono-sm text-error">La date est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+          <select
+            formControlName="status"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <div class="md:col-span-3 flex justify-end gap-sm pt-md border-t border-outline">
+          <button
+            type="button"
+            (click)="closeForm()"
+            class="min-h-[44px] px-lg border border-outline-strong rounded-xs font-label text-label-lg uppercase text-on-surface"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase hover:bg-accent hover:text-on-accent"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Clients Table -->
+  <section class="bg-surface-container border border-outline rounded-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant"
+          >
+            <th class="py-md px-lg">Client</th>
+            <th class="py-md px-lg hidden md:table-cell">Contact</th>
+            <th class="py-md px-lg hidden lg:table-cell">Ville</th>
+            <th class="py-md px-lg">Locations</th>
+            <th class="py-md px-lg hidden sm:table-cell">Client depuis</th>
+            <th class="py-md px-lg">Statut</th>
+            <th class="py-md px-lg text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline font-body text-body-sm">
+          @for (client of filteredClients(); track client.id) {
+            <tr class="hover:bg-surface-container-low">
+              <td class="py-md px-lg">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">{{ client.name }}</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">{{
+                    client.reference
+                  }}</span>
+                </div>
+              </td>
+              <td class="py-md px-lg hidden md:table-cell">
+                <div class="flex flex-col">
+                  <span class="text-on-surface">{{ client.email }}</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">{{
+                    client.phone
+                  }}</span>
+                </div>
+              </td>
+              <td class="py-md px-lg hidden lg:table-cell text-on-surface-variant">
+                {{ client.city }}
+              </td>
+              <td class="py-md px-lg font-mono text-mono-sm tabular-nums">{{ client.rentals }}</td>
+              <td class="py-md px-lg hidden sm:table-cell text-on-surface-variant">
+                {{ formatDate(client.since) }}
+              </td>
+              <td class="py-md px-lg">
+                <span
+                  [class]="
+                    'px-sm py-xs font-mono text-label-sm uppercase rounded-xs ' +
+                    statusClass(client.status)
+                  "
+                >
+                  {{ client.status }}
+                </span>
+              </td>
+              <td class="py-md px-lg text-right">
+                <div class="inline-flex items-center gap-xs">
+                  <button
+                    type="button"
+                    (click)="openEditForm(client)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-warning hover:border-accent"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteClient(client)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-error hover:border-error"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="7"
+                class="py-xl px-lg text-center font-body text-body-sm text-on-surface-variant"
+              >
+                Aucun client ne correspond à vos filtres.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

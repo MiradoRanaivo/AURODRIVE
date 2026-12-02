@@ -1,0 +1,438 @@
+<main class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full">
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+        Demandes de location
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Consultez et traitez les demandes de vos clients.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openAddForm()"
+      class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-accent hover:text-on-accent transition-colors"
+    >
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+      <span>Nouvelle demande</span>
+    </button>
+  </div>
+
+  <!-- 4 Status Indicators -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Toutes</span>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        kpis().all
+      }}</strong>
+    </article>
+    <article class="bg-surface-container border border-accent rounded-xs p-lg flex flex-col gap-xs">
+      <span class="font-mono text-mono-sm uppercase text-warning">En attente</span>
+      <strong class="font-headline text-headline-md text-warning tabular-nums">{{
+        kpis().waiting
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Approuvées</span>
+      <strong class="font-headline text-headline-md text-success tabular-nums">{{
+        kpis().approved
+      }}</strong>
+    </article>
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-xs"
+    >
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Refusées</span>
+      <strong class="font-headline text-headline-md text-error tabular-nums">{{
+        kpis().refused
+      }}</strong>
+    </article>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-surface-container border border-outline rounded-xs p-lg">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-md items-end">
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant"
+          >Référence ou client</span
+        >
+        <input
+          type="search"
+          placeholder="Ex : AUR-2026-041, Rakoto…"
+          [value]="search()"
+          (input)="onSearch($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        />
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Véhicule</span>
+        <select
+          [value]="vehicleFilter()"
+          (change)="onVehicleChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Tous">Tous</option>
+          @for (vehicle of vehicleOptions(); track vehicle) {
+            <option [value]="vehicle">{{ vehicle }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+        <select
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+          class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+        >
+          <option value="Tous">Tous</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="min-h-[44px] px-md border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface hover:border-primary"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </section>
+
+  <!-- Add / Edit Request Form -->
+  @if (formOpen()) {
+    <section
+      class="bg-surface-container border border-accent rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex items-center justify-between border-b border-outline pb-md">
+        <div>
+          <span class="font-mono text-mono-sm uppercase text-warning">Dossier de location</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            {{ editingId() !== null ? 'Modifier la demande' : 'Créer une demande' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Fermer le formulaire"
+          (click)="closeForm()"
+          class="w-10 h-10 inline-flex items-center justify-center border border-outline rounded-xs hover:border-primary"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Client</span>
+          <input
+            type="text"
+            formControlName="client"
+            placeholder="Nom complet"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.client.touched && form.controls.client.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le client est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Téléphone</span>
+          <input
+            type="tel"
+            formControlName="phone"
+            placeholder="+261 34 00 000 00"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <span class="font-mono text-mono-sm text-error">Le téléphone est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">E-mail</span>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="client@exemple.mg"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="font-mono text-mono-sm text-error">Indiquez un e-mail valide.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Véhicule</span>
+          <input
+            type="text"
+            formControlName="vehicle"
+            placeholder="Ex : Porsche 718 Cayman"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Prix par jour (Ar)</span
+          >
+          <input
+            type="number"
+            formControlName="dailyRate"
+            min="1"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Lieu de prise en charge</span
+          >
+          <input
+            type="text"
+            formControlName="place"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Début</span>
+          <input
+            type="date"
+            formControlName="start"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.start.touched && form.controls.start.invalid) {
+            <span class="font-mono text-mono-sm text-error">La date de début est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Fin</span>
+          <input
+            type="date"
+            formControlName="end"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+          @if (form.controls.end.touched && form.controls.end.invalid) {
+            <span class="font-mono text-mono-sm text-error">La date de fin est obligatoire.</span>
+          }
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Statut</span>
+          <select
+            formControlName="status"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <label class="md:col-span-3 flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Note interne</span
+          >
+          <input
+            type="text"
+            formControlName="note"
+            placeholder="Observation facultative…"
+            class="min-h-[44px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-md focus:border-accent focus:ring-0 focus:outline-none"
+          />
+        </label>
+        <div class="md:col-span-3 flex justify-end gap-sm pt-md border-t border-outline">
+          <button
+            type="button"
+            (click)="closeForm()"
+            class="min-h-[44px] px-lg border border-outline-strong rounded-xs font-label text-label-lg uppercase text-on-surface"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-lg uppercase hover:bg-accent hover:text-on-accent"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Detail Panel (Selected Request) -->
+  @if (selected(); as request) {
+    <section
+      class="bg-surface-container border border-accent rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-md border-b border-outline pb-md">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm uppercase text-warning">Détail de la demande</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            {{ request.reference }} — {{ request.status }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Fermer"
+          (click)="closeDetail()"
+          class="w-10 h-10 inline-flex items-center justify-center border border-outline rounded-xs hover:border-primary"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+        <div
+          class="p-md bg-surface-container-low border border-outline rounded-xs flex flex-col gap-xs"
+        >
+          <span class="font-mono text-mono-sm uppercase text-warning">Client</span>
+          <strong class="font-title text-title-md text-on-surface">{{ request.client }}</strong>
+          <span class="font-mono text-mono-sm text-on-surface-variant">{{ request.phone }}</span>
+          <span class="font-body text-body-sm text-on-surface-variant">{{ request.email }}</span>
+        </div>
+        <div
+          class="p-md bg-surface-container-low border border-outline rounded-xs flex flex-col gap-xs"
+        >
+          <span class="font-mono text-mono-sm uppercase text-warning">Véhicule</span>
+          <strong class="font-title text-title-md text-on-surface">{{ request.vehicle }}</strong>
+          <span class="font-mono text-mono-sm text-on-surface-variant"
+            >{{ formatAriary(request.dailyRate) }} / jour</span
+          >
+        </div>
+        <div
+          class="p-md bg-surface-container-low border border-outline rounded-xs flex flex-col gap-xs"
+        >
+          <span class="font-mono text-mono-sm uppercase text-warning">Location</span>
+          <strong class="font-body text-body-md text-on-surface"
+            >{{ formatDate(request.start) }} → {{ formatDate(request.end) }} ({{
+              request.days
+            }}
+            j)</strong
+          >
+          <span class="font-body text-body-sm text-on-surface-variant">{{ request.place }}</span>
+          <span class="font-title text-title-md text-warning tabular-nums">{{
+            formatAriary(request.total)
+          }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-outline">
+        <label class="flex-1 min-w-[240px] flex flex-col gap-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant"
+            >Note interne</span
+          >
+          <input
+            type="text"
+            placeholder="Ajouter une observation interne…"
+            [value]="detailNote()"
+            (input)="detailNote.set($any($event.target).value)"
+            class="min-h-[40px] px-md bg-surface-container-low border border-outline rounded-sm font-body text-body-sm"
+          />
+        </label>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button
+            type="button"
+            (click)="saveNote()"
+            class="min-h-[44px] px-lg border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface hover:border-primary"
+          >
+            Enregistrer la note
+          </button>
+          <button
+            type="button"
+            (click)="refuse()"
+            class="min-h-[44px] px-lg bg-error-container text-on-error-container border border-error rounded-xs font-label text-label-md uppercase hover:opacity-90"
+          >
+            Refuser
+          </button>
+          <button
+            type="button"
+            (click)="approve()"
+            class="min-h-[44px] px-lg bg-primary text-on-primary rounded-xs font-label text-label-md uppercase hover:bg-accent hover:text-on-accent"
+          >
+            Approuver la demande
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Requests Table -->
+  <section class="bg-surface-container border border-outline rounded-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant"
+          >
+            <th class="py-md px-lg">Référence</th>
+            <th class="py-md px-lg">Client</th>
+            <th class="py-md px-lg hidden md:table-cell">Véhicule</th>
+            <th class="py-md px-lg hidden lg:table-cell">Période</th>
+            <th class="py-md px-lg hidden sm:table-cell">Montant estimé</th>
+            <th class="py-md px-lg">Statut</th>
+            <th class="py-md px-lg text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline font-body text-body-sm">
+          @for (request of filteredRequests(); track request.id) {
+            <tr class="hover:bg-surface-container-low">
+              <td class="py-md px-lg font-mono text-mono-sm text-on-surface">
+                {{ request.reference }}
+              </td>
+              <td class="py-md px-lg text-on-surface">{{ request.client }}</td>
+              <td class="py-md px-lg hidden md:table-cell text-on-surface-variant">
+                {{ request.vehicle }}
+              </td>
+              <td class="py-md px-lg hidden lg:table-cell text-on-surface-variant tabular-nums">
+                {{ formatDate(request.start) }} → {{ formatDate(request.end) }}
+              </td>
+              <td class="py-md px-lg hidden sm:table-cell font-mono text-mono-sm tabular-nums">
+                {{ formatAriary(request.total) }}
+              </td>
+              <td class="py-md px-lg">
+                <span
+                  [class]="
+                    'px-sm py-xs font-mono text-label-sm uppercase rounded-xs ' +
+                    statusClass(request.status)
+                  "
+                >
+                  {{ request.status }}
+                </span>
+              </td>
+              <td class="py-md px-lg text-right">
+                <div class="inline-flex flex-wrap justify-end items-center gap-xs">
+                  <button
+                    type="button"
+                    (click)="openDetail(request)"
+                    class="font-label text-label-md uppercase text-warning hover:underline"
+                  >
+                    Traiter
+                  </button>
+                  <button
+                    type="button"
+                    (click)="openEditForm(request)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-on-surface hover:border-primary"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteRequest(request)"
+                    class="px-sm py-xs border border-outline rounded-xs font-label text-label-md text-error hover:border-error"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="7"
+                class="py-xl px-lg text-center font-body text-body-sm text-on-surface-variant"
+              >
+                Aucune demande ne correspond à vos filtres.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

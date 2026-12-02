@@ -1,0 +1,401 @@
+<main class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full">
+  <!-- Page Title & Period Selector -->
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+        Vue d'ensemble
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Voici un aperçu de l'activité AURODRIVE (données de démonstration).
+      </p>
+    </div>
+
+    <div
+      class="flex flex-wrap items-center gap-xs bg-surface-container border border-outline rounded-xs p-xs"
+    >
+      @for (item of periods; track item.key) {
+        <button type="button" [class]="periodClass(item.key)" (click)="period.set(item.key)">
+          {{ item.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- 6 Stat Cards -->
+  <section
+    aria-label="Indicateurs clés"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-md"
+  >
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Flotte totale</span>
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >directions_car</span
+        >
+      </div>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">6</strong>
+      <span class="font-mono text-mono-sm text-success">+1 ce trimestre</span>
+    </article>
+
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant"
+          >Locations actives</span
+        >
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >calendar_today</span
+        >
+      </div>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        stats().active
+      }}</strong>
+      <span class="font-mono text-mono-sm text-on-surface-variant">En circulation</span>
+    </article>
+
+    <article class="bg-surface-container border border-accent rounded-xs p-lg flex flex-col gap-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-warning">En attente</span>
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >pending_actions</span
+        >
+      </div>
+      <strong class="font-headline text-headline-md text-warning tabular-nums">{{
+        stats().pending
+      }}</strong>
+      <span class="font-mono text-mono-sm text-warning">À traiter</span>
+    </article>
+
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Clients</span>
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >group</span
+        >
+      </div>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        stats().clients
+      }}</strong>
+      <span class="font-mono text-mono-sm text-success">+6 ce mois</span>
+    </article>
+
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Revenus</span>
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >payments</span
+        >
+      </div>
+      <strong class="font-headline text-headline-sm text-on-surface tabular-nums">{{
+        stats().revenue
+      }}</strong>
+      <span class="font-mono text-mono-sm text-success">+14 % vs préc.</span>
+    </article>
+
+    <article
+      class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Occupation</span>
+        <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true"
+          >donut_large</span
+        >
+      </div>
+      <strong class="font-headline text-headline-md text-on-surface tabular-nums">{{
+        stats().occupancy
+      }}</strong>
+      <span class="font-mono text-mono-sm text-on-surface-variant">Moyenne flotte</span>
+    </article>
+  </section>
+
+  <!-- Charts Row: Revenue Area Chart + Rental Status Donut -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+    <div
+      class="lg:col-span-8 bg-surface-container border border-outline rounded-xs p-lg md:p-xl flex flex-col gap-lg"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <span class="font-mono text-mono-sm uppercase text-warning">Performance financière</span>
+          <h2 class="font-headline text-headline-sm text-on-surface">
+            Évolution des revenus (MGA)
+          </h2>
+        </div>
+        <div class="flex items-center gap-xs border border-outline rounded-xs p-xs">
+          <button type="button" class="px-sm py-xs font-mono text-mono-sm text-on-surface-variant">
+            Jour
+          </button>
+          <button type="button" class="px-sm py-xs font-mono text-mono-sm text-on-surface-variant">
+            Semaine
+          </button>
+          <button
+            type="button"
+            class="px-sm py-xs font-mono text-mono-sm bg-primary text-on-primary rounded-xs"
+          >
+            Mois
+          </button>
+          <button type="button" class="px-sm py-xs font-mono text-mono-sm text-on-surface-variant">
+            Année
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full overflow-hidden">
+        <svg
+          viewBox="0 0 720 220"
+          class="w-full h-56"
+          role="img"
+          aria-label="Graphique d'évolution des revenus mensuels"
+        >
+          <line x1="0" y1="40" x2="720" y2="40" stroke="#E5E5E1" stroke-dasharray="4 4" />
+          <line x1="0" y1="95" x2="720" y2="95" stroke="#E5E5E1" stroke-dasharray="4 4" />
+          <line x1="0" y1="150" x2="720" y2="150" stroke="#E5E5E1" stroke-dasharray="4 4" />
+          <line x1="0" y1="195" x2="720" y2="195" stroke="#E5E5E1" />
+          <polygon
+            points="20,165 135,140 250,152 365,105 480,88 595,62 700,45 700,195 20,195"
+            fill="#B58A45"
+            fill-opacity="0.10"
+          />
+          <polyline
+            points="20,165 135,140 250,152 365,105 480,88 595,62 700,45"
+            fill="none"
+            stroke="#B58A45"
+            stroke-width="2.5"
+          />
+          <circle cx="20" cy="165" r="4" fill="#202329" />
+          <circle cx="135" cy="140" r="4" fill="#202329" />
+          <circle cx="250" cy="152" r="4" fill="#202329" />
+          <circle cx="365" cy="105" r="4" fill="#202329" />
+          <circle cx="480" cy="88" r="4" fill="#202329" />
+          <circle cx="595" cy="62" r="4" fill="#202329" />
+          <circle cx="700" cy="45" r="5" fill="#B58A45" />
+          <text x="20" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">JUIN</text>
+          <text x="135" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">
+            JUIL
+          </text>
+          <text x="250" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">
+            AOÛT
+          </text>
+          <text x="365" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">
+            SEPT
+          </text>
+          <text x="480" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">OCT</text>
+          <text x="595" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">NOV</text>
+          <text x="680" y="214" fill="#202329" font-family="IBM Plex Mono" font-size="11">DÉC</text>
+        </svg>
+      </div>
+    </div>
+
+    <div
+      class="lg:col-span-4 bg-surface-container border border-outline rounded-xs p-lg md:p-xl flex flex-col justify-between gap-lg"
+    >
+      <div>
+        <span class="font-mono text-mono-sm uppercase text-warning">Statuts</span>
+        <h2 class="font-headline text-headline-sm text-on-surface">Répartition des locations</h2>
+      </div>
+
+      <div class="flex items-center justify-center">
+        <svg
+          viewBox="0 0 160 160"
+          class="w-40 h-40"
+          role="img"
+          aria-label="Répartition des locations par statut"
+        >
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#EFEFE9" stroke-width="18" />
+          <circle
+            cx="80"
+            cy="80"
+            r="60"
+            fill="none"
+            stroke="#2D6A4F"
+            stroke-width="18"
+            stroke-dasharray="160 377"
+            stroke-dashoffset="0"
+            transform="rotate(-90 80 80)"
+          />
+          <circle
+            cx="80"
+            cy="80"
+            r="60"
+            fill="none"
+            stroke="#B58A45"
+            stroke-width="18"
+            stroke-dasharray="95 377"
+            stroke-dashoffset="-160"
+            transform="rotate(-90 80 80)"
+          />
+          <circle
+            cx="80"
+            cy="80"
+            r="60"
+            fill="none"
+            stroke="#202329"
+            stroke-width="18"
+            stroke-dasharray="80 377"
+            stroke-dashoffset="-255"
+            transform="rotate(-90 80 80)"
+          />
+          <circle
+            cx="80"
+            cy="80"
+            r="60"
+            fill="none"
+            stroke="#9E2A2B"
+            stroke-width="18"
+            stroke-dasharray="42 377"
+            stroke-dashoffset="-335"
+            transform="rotate(-90 80 80)"
+          />
+          <text
+            x="80"
+            y="76"
+            text-anchor="middle"
+            fill="#202329"
+            font-family="Manrope"
+            font-weight="800"
+            font-size="22"
+          >
+            24
+          </text>
+          <text
+            x="80"
+            y="96"
+            text-anchor="middle"
+            fill="#5A5F66"
+            font-family="IBM Plex Mono"
+            font-size="10"
+          >
+            DOSSIERS
+          </text>
+        </svg>
+      </div>
+
+      <ul class="flex flex-col gap-xs font-body text-body-sm">
+        <li class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-xs"
+            ><span class="w-2.5 h-2.5 bg-accent inline-block"></span>En attente</span
+          >
+          <span class="font-mono tabular-nums">4</span>
+        </li>
+        <li class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-xs"
+            ><span class="w-2.5 h-2.5 bg-success inline-block"></span>Approuvées &amp; En
+            cours</span
+          >
+          <span class="font-mono tabular-nums">8</span>
+        </li>
+        <li class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-xs"
+            ><span class="w-2.5 h-2.5 bg-primary inline-block"></span>Terminées</span
+          >
+          <span class="font-mono tabular-nums">10</span>
+        </li>
+        <li class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-xs"
+            ><span class="w-2.5 h-2.5 bg-error inline-block"></span>Annulées</span
+          >
+          <span class="font-mono tabular-nums">2</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Bottom Row: Popular Vehicles + Recent Activity -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+    <div
+      class="lg:col-span-5 bg-surface-container border border-outline rounded-xs p-lg md:p-xl flex flex-col gap-md"
+    >
+      <div class="flex items-center justify-between pb-sm border-b border-outline">
+        <h2 class="font-headline text-headline-sm text-on-surface">Véhicules populaires</h2>
+        <a
+          routerLink="/vehicules"
+          class="font-label text-label-md uppercase text-warning hover:underline"
+          >Voir flotte</a
+        >
+      </div>
+      <ul class="divide-y divide-outline">
+        @for (vehicle of popularVehicles; track vehicle.name) {
+          <li class="py-md flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <span
+                class="w-14 h-10 bg-surface-variant border border-outline rounded-xs flex items-center justify-center shrink-0"
+                aria-hidden="true"
+              >
+                <span class="material-symbols-outlined text-title-lg text-warning"
+                  >directions_car</span
+                >
+              </span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface">{{ vehicle.name }}</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant"
+                  >{{ vehicle.rentals }} locations</span
+                >
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-warning tabular-nums">{{
+              vehicle.revenue
+            }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div
+      class="lg:col-span-7 bg-surface-container border border-outline rounded-xs overflow-hidden"
+    >
+      <div class="p-lg md:px-xl border-b border-outline flex items-center justify-between gap-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface">Activité récente</h2>
+        <a
+          routerLink="/demandes"
+          class="font-label text-label-md uppercase text-warning hover:underline"
+          >Demandes</a
+        >
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr
+              class="border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant"
+            >
+              <th class="py-md px-lg">Activité</th>
+              <th class="py-md px-lg">Utilisateur</th>
+              <th class="py-md px-lg hidden sm:table-cell">Référence</th>
+              <th class="py-md px-lg hidden md:table-cell">Date</th>
+              <th class="py-md px-lg">Statut</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline font-body text-body-sm">
+            @for (activity of activities; track activity.reference) {
+              <tr>
+                <td class="py-md px-lg text-on-surface">{{ activity.label }}</td>
+                <td class="py-md px-lg text-on-surface-variant">{{ activity.user }}</td>
+                <td class="py-md px-lg hidden sm:table-cell font-mono text-mono-sm">
+                  {{ activity.reference }}
+                </td>
+                <td class="py-md px-lg hidden md:table-cell text-on-surface-variant">
+                  {{ activity.date }}
+                </td>
+                <td class="py-md px-lg">
+                  <span
+                    [class]="
+                      'px-sm py-xs font-mono text-label-sm uppercase rounded-xs ' +
+                      activityClass(activity.status)
+                    "
+                  >
+                    {{ activity.status }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AdminLayoutService } from './services/admin-layout.service';
 
 @Component({
   imports: [RouterOutlet],
@@ -8,5 +10,25 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('aurodrive');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly layout = inject(AdminLayoutService);
+  protected readonly section = signal('Principal');
+  protected readonly pageTitle = signal("Vue d'ensemble");
+
+  constructor() {
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.updateBreadcrumb());
+  }
+
+  private updateBreadcrumb(): void {
+    let route = this.route.snapshot;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    this.section.set((route.data['section'] as string | undefined) ?? 'Principal');
+    this.pageTitle.set((route.data['title'] as string | undefined) ?? "Vue d'ensemble");
+  }
 }

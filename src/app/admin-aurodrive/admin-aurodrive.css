@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.sidebar-link.active {
+  background-color: #fafaf8;
+  color: #202329;
+  border-left: 2px solid #b58a45;
+}
+
+.sidebar-link.active .material-symbols-outlined {
+  color: #7c5817;
+}
