@@ -1,0 +1,266 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Minimal Auth Header -->
+  <header class="bg-surface-container border-b border-outline">
+    <div
+      class="max-w-[1440px] mx-auto px-lg md:px-2xl h-20 flex items-center justify-between gap-lg"
+    >
+      <a
+        routerLink="/connexion"
+        class="font-headline text-headline-sm tracking-widest text-on-surface uppercase"
+      >
+        AURO<span class="text-warning">DRIVE</span>
+      </a>
+      <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+        Espace administrateur
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Editorial Visual Panel -->
+    <aside
+      class="hidden lg:flex lg:col-span-5 relative bg-surface-dark text-on-surface-dark flex-col justify-between p-2xl overflow-hidden"
+    >
+      <span
+        class="material-symbols-outlined absolute -right-10 -bottom-10 text-[260px] leading-none text-on-surface-dark/5"
+        aria-hidden="true"
+        >directions_car</span
+      >
+      <div class="absolute inset-0 bg-surface-dark/70" aria-hidden="true"></div>
+
+      <div class="relative z-10 flex items-center gap-md">
+        <span class="w-8 h-px bg-accent" aria-hidden="true"></span>
+        <span class="font-mono text-label-sm uppercase text-on-surface-dark"
+          >Espace administrateur AURODRIVE</span
+        >
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-md max-w-md">
+        <h2 class="font-headline text-headline-lg text-on-surface-dark text-balance">
+          Pilotez votre flotte et vos locations en toute sérénité.
+        </h2>
+        <p class="font-body text-body-md text-on-surface-dark text-pretty">
+          Accédez au suivi des véhicules, des demandes et des paiements de vos clients à
+          Antananarivo. Toutes les informations de votre activité réunies au même endroit.
+        </p>
+      </div>
+
+      <div
+        class="relative z-10 border-t border-outline-strong pt-md flex items-center justify-between font-mono text-mono-sm text-on-surface-dark"
+      >
+        <span>Antananarivo · Madagascar</span>
+        <span class="text-on-surface-dark">Service 24/7</span>
+      </div>
+    </aside>
+
+    <!-- Right Auth Form Area -->
+    <section class="lg:col-span-7 flex items-center justify-center p-lg md:p-2xl">
+      <div
+        class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-xl md:p-2xl"
+      >
+        @if (view() === 'login') {
+          <div>
+            <div class="flex flex-col gap-xs mb-xl">
+              <span class="font-mono text-mono-sm uppercase text-warning">Accès sécurisé</span>
+              <h1 class="font-headline text-headline-md text-on-surface">
+                Connexion à votre espace admin
+              </h1>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                Saisissez vos identifiants pour accéder à votre espace de gestion.
+              </p>
+            </div>
+
+            @if (loginError()) {
+              <div
+                role="alert"
+                class="mb-lg p-md bg-error-container text-on-error-container border border-error rounded-xs font-body text-body-sm"
+              >
+                {{ loginError() }}
+              </div>
+            }
+
+            <form
+              [formGroup]="loginForm"
+              (ngSubmit)="submitLogin($event)"
+              novalidate
+              class="flex flex-col gap-lg"
+            >
+              <!-- Identifiant -->
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md uppercase text-on-surface-variant"
+                  >Identifiant</span
+                >
+                <input
+                  type="text"
+                  formControlName="identifier"
+                  autocomplete="username"
+                  required
+                  placeholder="Test"
+                  class="min-h-[44px] px-md bg-surface-container-low text-on-surface border border-outline rounded-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none"
+                />
+                @if (
+                  loginForm.controls.identifier.touched && loginForm.controls.identifier.invalid
+                ) {
+                  <span class="font-mono text-mono-sm text-error"
+                    >L'identifiant est obligatoire.</span
+                  >
+                }
+              </label>
+
+              <!-- Password with Reveal -->
+              <div class="flex flex-col gap-xs">
+                <label
+                  for="login-password"
+                  class="font-label text-label-md uppercase text-on-surface-variant"
+                  >Mot de passe</label
+                >
+                <div class="relative flex items-center">
+                  <input
+                    id="login-password"
+                    formControlName="password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Votre mot de passe"
+                    class="w-full min-h-[44px] pl-md pr-2xl bg-surface-container-low text-on-surface border border-outline rounded-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    (click)="togglePassword()"
+                    [attr.aria-label]="
+                      showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                    "
+                    class="absolute right-sm inline-flex items-center justify-center w-8 h-8 text-on-surface-variant hover:text-on-surface"
+                  >
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{
+                      showPassword() ? 'visibility_off' : 'visibility'
+                    }}</span>
+                  </button>
+                </div>
+                @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+                  <span class="font-mono text-mono-sm text-error"
+                    >Le mot de passe est obligatoire.</span
+                  >
+                }
+              </div>
+
+              <!-- Remember me & Forgot password -->
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <label class="inline-flex items-center gap-sm cursor-pointer">
+                  <input
+                    id="remember-me"
+                    type="checkbox"
+                    [checked]="remember()"
+                    (change)="onRememberChange($event)"
+                    class="w-4 h-4 rounded-xs border-outline-strong text-primary focus:ring-accent"
+                  />
+                  <span class="font-body text-body-sm text-on-surface">Se souvenir de moi</span>
+                </label>
+
+                <button
+                  type="button"
+                  (click)="showForgotView()"
+                  class="font-body text-body-sm text-warning hover:underline"
+                >
+                  Mot de passe oublié ?
+                </button>
+              </div>
+
+              <!-- Submit -->
+              <button
+                type="submit"
+                class="w-full inline-flex items-center justify-center min-h-[48px] px-lg bg-primary text-on-primary border border-primary rounded-xs font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change hover:bg-accent hover:border-accent hover:text-on-accent"
+              >
+                Se connecter
+              </button>
+            </form>
+
+            <div
+              class="mt-xl pt-lg border-t border-outline flex flex-wrap items-center justify-between gap-sm"
+            >
+              <span class="font-body text-body-sm text-on-surface-variant"
+                >Accès réservé aux administrateurs AURODRIVE.</span
+              >
+              <span class="font-mono text-mono-sm text-warning uppercase">Admin</span>
+            </div>
+          </div>
+        } @else {
+          <!-- Password Recovery -->
+          <div>
+            <div class="flex flex-col gap-xs mb-xl">
+              <span class="font-mono text-mono-sm uppercase text-warning">Récupération</span>
+              <h2 class="font-headline text-headline-md text-on-surface">Mot de passe oublié</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                Entrez l'adresse e-mail associée à votre compte pour recevoir un lien de
+                réinitialisation sécurisé.
+              </p>
+            </div>
+
+            @if (forgotError()) {
+              <div
+                role="alert"
+                class="mb-lg p-md bg-error-container text-on-error-container border border-error rounded-xs font-body text-body-sm"
+              >
+                {{ forgotError() }}
+              </div>
+            }
+
+            @if (forgotSuccess()) {
+              <div
+                role="status"
+                class="mb-lg p-md bg-success-container text-on-success-container border border-success rounded-xs font-body text-body-sm"
+              >
+                {{ forgotSuccess() }}
+              </div>
+            }
+
+            <form
+              [formGroup]="forgotForm"
+              (ngSubmit)="submitForgot($event)"
+              novalidate
+              class="flex flex-col gap-lg"
+            >
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md uppercase text-on-surface-variant"
+                  >Adresse e-mail</span
+                >
+                <input
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  required
+                  placeholder="vous@exemple.mg"
+                  class="min-h-[44px] px-md bg-surface-container-low text-on-surface border border-outline rounded-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none"
+                />
+                @if (forgotForm.controls.email.touched && forgotForm.controls.email.invalid) {
+                  <span class="font-mono text-mono-sm text-error">Indiquez un e-mail valide.</span>
+                }
+              </label>
+
+              <button
+                type="submit"
+                class="w-full inline-flex items-center justify-center min-h-[48px] px-lg bg-primary text-on-primary border border-primary rounded-xs font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change hover:bg-accent hover:border-accent hover:text-on-accent"
+              >
+                Envoyer le lien de récupération
+              </button>
+            </form>
+
+            <div class="mt-xl pt-lg border-t border-outline">
+              <button
+                type="button"
+                (click)="showLoginView()"
+                class="inline-flex items-center gap-xs font-label text-label-lg text-on-surface hover:text-warning"
+              >
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true"
+                  >arrow_back</span
+                >
+                <span>Retour à la connexion</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+</div>

@@ -6,11 +6,21 @@ import { AdminPaiements } from './admin-paiements/admin-paiements';
 import { AdminRapports } from './admin-rapports/admin-rapports';
 import { AdminVehicules } from './admin-vehicules/admin-vehicules';
 import { AdminVueEnsemble } from './admin-vue-ensemble/admin-vue-ensemble';
+import { Login } from './login/login';
+import { authGuard, guestGuard } from './services/auth.guard';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'connexion', pathMatch: 'full' },
+  {
+    path: 'connexion',
+    component: Login,
+    canActivate: [guestGuard],
+    data: { hideHeader: true },
+  },
   {
     path: '',
     component: AdminAurodrive,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'vue-ensemble', pathMatch: 'full' },
       {
@@ -46,4 +56,5 @@ export const routes: Routes = [
       { path: '**', redirectTo: 'vue-ensemble' },
     ],
   },
+  { path: '**', redirectTo: 'connexion' },
 ];

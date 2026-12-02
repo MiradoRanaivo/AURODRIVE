@@ -1,57 +1,61 @@
 <!-- Shared Admin Top Header (commun à toutes les pages de l'espace admin) -->
-<header
-  class="fixed inset-x-0 top-0 z-30 h-20 bg-surface-container border-b border-outline px-lg md:px-xl flex items-center justify-between gap-md lg:left-64"
->
-  <div class="flex items-center gap-md min-w-0">
-    <button
-      type="button"
-      aria-label="Ouvrir le menu"
-      [attr.aria-expanded]="layout.sidebarOpen()"
-      (click)="layout.toggleSidebar()"
-      class="lg:hidden inline-flex items-center justify-center w-10 h-10 shrink-0 border border-outline rounded-xs text-on-surface"
-    >
-      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
-    </button>
-
-    <div class="flex flex-col min-w-0">
-      <span class="font-mono text-mono-sm uppercase text-on-surface-variant truncate">
-        AURODRIVE Admin / {{ section() }}
-      </span>
-      <span class="font-title text-title-md text-on-surface truncate">{{ pageTitle() }}</span>
-    </div>
-  </div>
-
-  <div class="flex items-center gap-md">
-    <label class="hidden md:flex relative items-center w-64">
-      <span
-        class="material-symbols-outlined absolute left-sm text-title-lg text-on-surface-variant pointer-events-none"
-        aria-hidden="true"
-        >search</span
+@if (showHeader()) {
+  <header
+    class="fixed inset-x-0 top-0 z-30 h-20 bg-surface-container border-b border-outline px-lg md:px-xl flex items-center justify-between gap-md lg:left-64"
+  >
+    <div class="flex items-center gap-md min-w-0">
+      <button
+        type="button"
+        aria-label="Ouvrir le menu"
+        [attr.aria-expanded]="layout.sidebarOpen()"
+        (click)="layout.toggleSidebar()"
+        class="lg:hidden inline-flex items-center justify-center w-10 h-10 shrink-0 border border-outline rounded-xs text-on-surface"
       >
-      <input
-        type="search"
-        placeholder="Rechercher une référence, client…"
-        class="w-full min-h-[40px] pl-xl pr-md bg-surface-container-low border border-outline rounded-sm font-body text-body-sm placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none"
-      />
-    </label>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
 
-    <button
-      type="button"
-      aria-label="Notifications"
-      class="relative inline-flex items-center justify-center w-10 h-10 border border-outline rounded-xs text-on-surface hover:border-accent"
-    >
-      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
-      <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
-    </button>
-
-    <div class="hidden sm:flex items-center gap-sm pl-sm border-l border-outline">
-      <span
-        class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center"
-        >TR</span
-      >
-      <span class="font-label text-label-md text-on-surface">T. Randria</span>
+      <div class="flex flex-col min-w-0">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant truncate">
+          AURODRIVE Admin / {{ section() }}
+        </span>
+        <span class="font-title text-title-md text-on-surface truncate">{{ pageTitle() }}</span>
+      </div>
     </div>
-  </div>
-</header>
+
+    <div class="flex items-center gap-md">
+      <label class="hidden md:flex relative items-center w-64">
+        <span
+          class="material-symbols-outlined absolute left-sm text-title-lg text-on-surface-variant pointer-events-none"
+          aria-hidden="true"
+          >search</span
+        >
+        <input
+          type="search"
+          placeholder="Rechercher une référence, client…"
+          class="w-full min-h-[40px] pl-xl pr-md bg-surface-container-low border border-outline rounded-sm font-body text-body-sm placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none"
+        />
+      </label>
+
+      <button
+        type="button"
+        aria-label="Notifications"
+        class="relative inline-flex items-center justify-center w-10 h-10 border border-outline rounded-xs text-on-surface hover:border-accent"
+      >
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true"
+          >notifications</span
+        >
+        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-sm pl-sm border-l border-outline">
+        <span
+          class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center"
+          >TR</span
+        >
+        <span class="font-label text-label-md text-on-surface">T. Randria</span>
+      </div>
+    </div>
+  </header>
+}
 
 <router-outlet />

@@ -16,6 +16,7 @@ export class App {
   protected readonly layout = inject(AdminLayoutService);
   protected readonly section = signal('Principal');
   protected readonly pageTitle = signal("Vue d'ensemble");
+  protected readonly showHeader = signal(true);
 
   constructor() {
     this.router.events
@@ -30,5 +31,6 @@ export class App {
     }
     this.section.set((route.data['section'] as string | undefined) ?? 'Principal');
     this.pageTitle.set((route.data['title'] as string | undefined) ?? "Vue d'ensemble");
+    this.showHeader.set(route.data['hideHeader'] !== true);
   }
 }
