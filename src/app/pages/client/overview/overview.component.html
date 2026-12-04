@@ -1,0 +1,14 @@
+<div class="flex flex-wrap items-end justify-between gap-md">
+  <div class="flex flex-col gap-xs"><h1 class="h1">Bonjour {{ auth.user()?.firstName }}</h1><p class="font-body text-body-md text-on-surface-variant">Bienvenue dans votre espace AURODRIVE.</p></div>
+  <a routerLink="/vehicules" class="btn-primary">Louer un véhicule</a>
+</div>
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Indicateurs">
+  <app-stat label="Demandes" [value]="mine().length" />
+  <app-stat label="En attente" [value]="count('En attente')" tone="warn" [accent]="true" />
+  <app-stat label="Locations approuvées" [value]="count('Approuvée') + count('En cours')" tone="ok" />
+  <app-stat label="Locations terminées" [value]="count('Terminée')" />
+</section>
+<section class="card overflow-hidden">
+  <div class="p-lg md:px-xl border-b border-outline flex items-center justify-between gap-sm"><h2 class="h2">Dernières demandes</h2><a routerLink="/espace/demandes" class="link-gold">Tout voir</a></div>
+  <app-client-table [rows]="mine().slice(0, 4)" />
+</section>

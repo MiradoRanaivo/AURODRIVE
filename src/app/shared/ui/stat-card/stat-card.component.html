@@ -1,0 +1,15 @@
+@if (icon()) {
+  <article class="bg-surface-container border rounded-xs p-lg flex flex-col gap-sm" [class]="accent() ? 'border-accent' : 'border-outline'">
+    <div class="flex items-center justify-between">
+      <span class="font-mono text-mono-sm uppercase" [class]="accent() ? 'text-warning' : 'text-on-surface-variant'">{{ label() }}</span>
+      <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true">{{ icon() }}</span>
+    </div>
+    <strong class="font-headline text-on-surface tabular-nums" [class]="(small() ? 'text-headline-sm ' : 'text-headline-md ') + (accent() ? 'text-warning' : '')">{{ value() }}</strong>
+    <span class="font-mono text-mono-sm" [class]="tone() === 'ok' ? 'text-success' : tone() === 'warn' ? 'text-warning' : 'text-on-surface-variant'">{{ sub() }}</span>
+  </article>
+} @else {
+  <article class="bg-surface-container border rounded-xs p-lg flex flex-col gap-xs" [class]="accent() ? 'border-accent' : 'border-outline'">
+    <span class="font-mono text-mono-sm uppercase" [class]="accent() ? 'text-warning' : 'text-on-surface-variant'">{{ label() }}</span>
+    <strong class="font-headline text-headline-md tabular-nums" [class]="tone() === 'ok' ? 'text-success' : tone() === 'warn' ? 'text-warning' : tone() === 'err' ? 'text-error' : 'text-on-surface'">{{ value() }}</strong>
+  </article>
+}

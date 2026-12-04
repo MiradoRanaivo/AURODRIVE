@@ -1,0 +1,97 @@
+<div class="min-h-screen flex flex-col lg:flex-row">
+  <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-primary focus:text-on-primary focus:p-md">Aller au contenu</a>
+
+  <aside id="admin-sidebar" [class]="open() ? 'flex' : 'hidden lg:flex'"
+         class="lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-surface-container border-r border-outline flex-col justify-between p-lg">
+    <div class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between pb-md border-b border-outline">
+        <a [routerLink]="admin() ? '/admin' : '/espace'" class="font-headline text-headline-sm tracking-widest text-on-surface uppercase">AURO<span class="text-warning">DRIVE</span></a>
+        <span class="px-sm py-xs bg-surface-variant text-warning font-mono text-label-sm uppercase rounded-xs">{{ admin() ? 'Admin' : 'Client' }}</span>
+      </div>
+      <nav [attr.aria-label]="admin() ? 'Navigation administrateur' : 'Navigation espace client'" class="flex flex-col gap-md">
+        @for (g of groups(); track g.title) {
+          <div class="flex flex-col gap-xs">
+            <span class="px-sm font-mono text-mono-sm uppercase text-on-surface-variant">{{ g.title }}</span>
+            @for (i of g.items; track i.link) {
+              <a [routerLink]="i.link" routerLinkActive="bg-surface-container-low border-l-2 border-accent !text-on-surface" #rla="routerLinkActive"
+                 [routerLinkActiveOptions]="{ exact: !!i.exact }" [attr.aria-current]="rla.isActive ? 'page' : null"
+                 class="flex items-center gap-sm px-sm min-h-[40px] rounded-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined text-title-lg" [class.text-warning]="rla.isActive" aria-hidden="true">{{ i.icon }}</span>
+                <span>{{ i.label }}</span>
+                @if (i.link === '/admin/demandes' && pending() > 0) { <span class="ml-auto font-mono text-mono-sm text-warning">{{ pending() }}</span> }
+              </a>
+            }
+          </div>
+        }
+      </nav>
+    </div>
+    <div class="pt-md border-t border-outline flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <span class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0">{{ ini() }}</span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-md text-on-surface truncate">{{ fullName() }}</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant">{{ roleLabel() }}</span>
+        </div>
+      </div>
+      <button type="button" (click)="logout()" class="flex items-center gap-sm px-sm min-h-[40px] font-body text-body-sm text-error hover:underline text-left">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">logout</span><span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-20 bg-surface-container border-b border-outline px-lg md:px-xl h-20 flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <button type="button" aria-label="Ouvrir le menu" [attr.aria-expanded]="open()" (click)="open.set(!open())" class="lg:hidden btn-icon !text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+        <div class="flex flex-col">
+          <span class="font-mono text-mono-sm uppercase text-on-surface-variant">{{ admin() ? 'AURODRIVE Admin' : 'AURODRIVE Espace client' }} / {{ group() }}</span>
+          <span class="font-title text-title-md text-on-surface">{{ title() }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-md">
+        @if (admin()) {
+          <label class="hidden md:flex relative items-center w-64">
+            <span class="sr-only">Rechercher</span>
+            <span class="material-symbols-outlined absolute left-sm text-title-lg text-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Rechercher une référence, client…" (keydown.enter)="search($any($event.target).value)"
+                   class="w-full min-h-[40px] pl-xl pr-md bg-surface-container-low border border-outline rounded-sm font-body text-body-sm placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none">
+          </label>
+          <div class="relative">
+            <button type="button" aria-label="Notifications" [attr.aria-expanded]="notif()" (click)="notif.set(!notif()); menu.set(false)" class="relative btn-icon">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+              @if (pending() > 0) { <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span> }
+            </button>
+            @if (notif()) {
+              <div class="absolute right-0 mt-sm w-80 max-w-[85vw] card shadow-[0_14px_35px_rgba(25,30,35,0.08)] z-30">
+                <div class="px-md py-sm border-b border-outline font-mono text-mono-sm uppercase text-on-surface-variant">Demandes à traiter ({{ pending() }})</div>
+                <ul class="divide-y divide-outline max-h-72 overflow-y-auto">
+                  @for (r of latest(); track r.id) {
+                    <li><a [routerLink]="['/admin/demandes', r.ref]" (click)="notif.set(false)" class="flex flex-col px-md py-sm hover:bg-surface-container-low">
+                      <span class="font-mono text-mono-sm text-on-surface">{{ r.ref }} · {{ store.vehicleName(r.vehicleId) }}</span>
+                      <span class="font-body text-body-sm text-on-surface-variant">{{ store.userName(r.userId) }} · {{ fmtDate(r.start) }}</span></a></li>
+                  } @empty { <li class="px-md py-md font-body text-body-sm text-on-surface-variant">Aucune demande en attente.</li> }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+        <div class="relative">
+          <button type="button" (click)="menu.set(!menu()); notif.set(false)" [attr.aria-expanded]="menu()" aria-haspopup="menu" class="hidden sm:flex items-center gap-sm pl-sm border-l border-outline min-h-[40px]">
+            <span class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center">{{ ini() }}</span>
+            <span class="font-label text-label-md text-on-surface">{{ short() }}</span>
+          </button>
+          @if (menu()) {
+            <div role="menu" class="absolute right-0 mt-sm w-48 card shadow-[0_14px_35px_rgba(25,30,35,0.08)] z-30 flex flex-col">
+              <a role="menuitem" [routerLink]="admin() ? '/admin/profil' : '/espace/profil'" (click)="menu.set(false)" class="px-md min-h-[44px] flex items-center font-body text-body-sm hover:bg-surface-container-low">Mon profil</a>
+              <a role="menuitem" routerLink="/" class="px-md min-h-[44px] flex items-center font-body text-body-sm hover:bg-surface-container-low">Voir le site</a>
+              <button role="menuitem" type="button" (click)="logout()" class="px-md min-h-[44px] flex items-center font-body text-body-sm text-error hover:bg-surface-container-low text-left">Déconnexion</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+    <main id="contenu" class="flex-1 p-lg md:p-xl flex flex-col gap-xl max-w-[1440px] w-full"><router-outlet /></main>
+  </div>
+</div>

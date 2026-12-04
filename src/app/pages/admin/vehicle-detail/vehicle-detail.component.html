@@ -1,0 +1,16 @@
+@if (v(); as v) {
+  <a routerLink="/admin/vehicules" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning w-fit"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>Véhicules</a>
+  <div class="flex flex-wrap items-end justify-between gap-md"><div class="flex flex-col gap-xs"><span class="eyebrow">{{ v.brand }} · {{ v.category }}</span><h1 class="h1">{{ v.name }}</h1></div><app-badge [label]="store.effectiveStatus(v)" /></div>
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-md"><app-stat label="Prix / jour" [value]="fmt(v.price)" /><app-stat label="Locations" [value]="rs().length" /><app-stat label="Revenus générés" [value]="fmt(rev())" tone="warn" /><app-stat label="Places" [value]="v.seats" /></section>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+    <div class="lg:col-span-7 flex flex-col gap-sm"><div class="card overflow-hidden aspect-[16/9]"><img [src]="v.gallery[0]?.src" [fallback]="v.fallback" [alt]="v.name" class="w-full h-full object-cover"></div>
+      <div class="grid grid-cols-4 gap-sm">@for (g of v.gallery.slice(1); track g.src) { <img [src]="g.src" [alt]="g.alt" class="aspect-[16/9] object-cover border border-outline rounded-xs"> }</div></div>
+    <div class="lg:col-span-5 card p-lg flex flex-col gap-md"><h2 class="h2">Caractéristiques</h2>
+      <dl class="grid grid-cols-2 gap-md">@for (s of specs(); track s[0]) { <div class="flex flex-col"><dt class="font-mono text-mono-sm uppercase text-on-surface-variant">{{ s[0] }}</dt><dd class="font-title text-title-md">{{ s[1] }}</dd></div> }</dl>
+      <p class="font-body text-body-sm text-on-surface-variant">{{ v.description }}</p></div>
+  </div>
+  <section class="card overflow-hidden"><div class="p-lg border-b border-outline"><h2 class="h2">Planning et historique</h2></div>
+    <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="thead"><th class="th">Référence</th><th class="th">Client</th><th class="th">Période</th><th class="th">Statut</th></tr></thead>
+      <tbody class="tbody">@for (r of rs(); track r.id) { <tr><td class="th font-mono text-mono-sm"><a [routerLink]="['/admin/locations', r.ref]" class="hover:underline">{{ r.ref }}</a></td><td class="th">{{ store.userName(r.userId) }}</td><td class="th tabular-nums text-on-surface-variant">{{ d(r.start) }} → {{ d(r.end) }}</td><td class="th"><app-badge [label]="r.status" /></td></tr> }
+      @empty { <tr><td colspan="4" class="py-xl text-center text-on-surface-variant">Aucune location.</td></tr> }</tbody></table></div></section>
+} @else { <div class="card p-2xl text-center"><h1 class="h2">Véhicule introuvable</h1></div> }

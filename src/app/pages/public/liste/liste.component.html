@@ -1,0 +1,51 @@
+@if (showHead()) {
+  <div class="book-wrap">
+    <div class="book" role="group" aria-label="Recherche de réservation">
+      <div class="book-title">Trouvez votre prochaine expérience de conduite.</div>
+      <label>Lieu de prise en charge<input value="Antananarivo" aria-label="Lieu de prise en charge"></label>
+      <label>Date de départ<input type="date" aria-label="Date de départ"></label>
+      <label>Date de retour<input type="date" aria-label="Date de retour"></label>
+      <a routerLink="/vehicules" class="btn">Voir les véhicules <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+}
+
+<section id="fleet" class="fleet" [class.fleet--solo]="!showHead()" aria-labelledby="liste-titre">
+  @if (showHead()) {
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">La collection AURODRIVE</div>
+        <h2 id="liste-titre" class="section-title">Des voitures qui ont<br>quelque chose à raconter.</h2>
+        <p>Sportives, berlines et SUV : choisissez le véhicule qui correspond à votre trajet, votre style et vos envies.</p>
+      </div>
+      <a routerLink="/vehicules" class="text-link">Réserver un véhicule <span aria-hidden="true">↗</span></a>
+    </div>
+  }
+
+  @if (items().length) {
+    <div class="grid">
+      @for (item of items(); track item.v.id) {
+        <article class="fleet-card">
+          <a [routerLink]="['/vehicules', item.v.id]" class="car-image" [attr.aria-label]="'Voir ' + item.v.name">
+            <img [src]="item.v.gallery[0]?.src" [fallback]="item.v.fallback" [alt]="item.v.gallery[0]?.alt ?? item.v.name" loading="lazy">
+          </a>
+          <div class="card-body">
+            <small>{{ item.num }} / {{ item.v.category }} · {{ item.v.seats }} places</small>
+            <h3><a [routerLink]="['/vehicules', item.v.id]">{{ item.v.name }}</a></h3>
+            <div class="row">
+              <strong class="price">{{ fmt(item.v.price) }} <small>/ jour</small></strong>
+              <a [routerLink]="['/demande', item.v.id]" class="btn" [attr.aria-label]="'Réserver ' + item.v.name">Réserver <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty">
+      <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+      <h3>Aucun véhicule disponible</h3>
+      <p>La collection sera bientôt mise à jour.</p>
+      <a routerLink="/" class="btn">Retour à l'accueil</a>
+    </div>
+  }
+</section>

@@ -1,0 +1,31 @@
+<app-page-head title="Demandes de location" sub="Consultez et traitez les demandes de vos clients." />
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+  <app-stat label="Toutes" [value]="all().length" /><app-stat label="En attente" [value]="c('En attente')" tone="warn" [accent]="true" />
+  <app-stat label="Approuvées" [value]="c('Approuvée')" tone="ok" /><app-stat label="Refusées" [value]="c('Refusée')" tone="err" />
+</section>
+<section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-md items-end">
+  <label class="flex flex-col gap-xs xl:col-span-2"><span class="lbl">Référence ou client</span><input type="search" class="input" placeholder="Ex : AUR-2026-041, Rakoto…" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
+  <label class="flex flex-col gap-xs"><span class="lbl">Véhicule</span><select class="input" [ngModel]="veh()" (ngModelChange)="veh.set($event); page.set(1)"><option value="">Tous</option>@for (v of store.vehicles(); track v.id) { <option [value]="v.id">{{ v.name }}</option> }</select></label>
+  <label class="flex flex-col gap-xs"><span class="lbl">Statut</span><select class="input" [ngModel]="st()" (ngModelChange)="st.set($event); page.set(1)"><option value="">Tous</option>@for (s of statuses; track s) { <option>{{ s }}</option> }</select></label>
+  <label class="flex flex-col gap-xs"><span class="lbl">Départ à partir du</span><input type="date" class="input" [ngModel]="from()" (ngModelChange)="from.set($event); page.set(1)"></label>
+  <button type="button" (click)="reset()" class="btn-secondary">Réinitialiser</button>
+</div></section>
+<section class="card overflow-hidden"><div class="overflow-x-auto">
+  <table class="w-full text-left border-collapse">
+    <thead><tr class="thead"><th class="th">Référence</th><th class="th">Client</th><th class="th hidden md:table-cell">Véhicule</th><th class="th hidden lg:table-cell">Période</th><th class="th hidden xl:table-cell">Demandée le</th><th class="th hidden sm:table-cell">Montant estimé</th><th class="th">Statut</th><th class="th text-right">Actions</th></tr></thead>
+    <tbody class="tbody">
+      @for (r of paged(); track r.id) {
+        <tr class="hover:bg-surface-container-low">
+          <td class="th font-mono text-mono-sm text-on-surface">{{ r.ref }}</td><td class="th text-on-surface">{{ store.userName(r.userId) }}</td>
+          <td class="th hidden md:table-cell text-on-surface-variant">{{ store.vehicleName(r.vehicleId) }}</td>
+          <td class="th hidden lg:table-cell text-on-surface-variant tabular-nums">{{ d(r.start) }} → {{ d(r.end) }}</td>
+          <td class="th hidden xl:table-cell text-on-surface-variant tabular-nums">{{ d(r.createdAt) }}</td>
+          <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td>
+          <td class="th"><app-badge [label]="r.status" /></td>
+          <td class="th text-right"><a [routerLink]="['/admin/demandes', r.ref]" class="link-gold">{{ r.status === 'En attente' ? 'Traiter' : 'Voir' }}</a></td>
+        </tr>
+      } @empty { <tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune demande ne correspond à ces filtres.</td></tr> }
+    </tbody>
+  </table></div>
+  <app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" />
+</section>

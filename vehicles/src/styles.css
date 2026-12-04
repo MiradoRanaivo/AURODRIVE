@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box;
+  overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+}
+
+/* Composants réutilisables : mêmes utilitaires que la maquette Stitch, regroupés pour éviter la répétition. */
+@layer components {
+  .card { @apply bg-surface-container border border-outline rounded-xs; }
+  .eyebrow { @apply font-mono text-mono-sm uppercase text-warning; }
+  .input { @apply min-h-[44px] px-md bg-surface-container-low text-on-surface border border-outline rounded-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none; }
+  .input-invalid { @apply border-error; }
+  .lbl { @apply font-label text-label-md uppercase text-on-surface-variant; }
+  .field-error { @apply font-body text-body-sm text-error; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-primary text-on-primary border border-primary rounded-xs font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change hover:bg-accent hover:border-accent hover:text-on-accent disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-secondary { @apply inline-flex items-center justify-center gap-sm min-h-[44px] px-lg bg-surface-container text-on-surface border border-outline-strong rounded-xs font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change hover:border-primary hover:bg-surface-container-low disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-danger { @apply inline-flex items-center justify-center min-h-[44px] px-lg bg-error-container text-on-error-container border border-error rounded-xs font-label text-label-md uppercase hover:opacity-90 disabled:opacity-50; }
+  .btn-mini { @apply inline-flex items-center justify-center min-h-[32px] px-sm py-xs border border-outline rounded-xs font-label text-label-md text-on-surface hover:border-primary; }
+  .btn-icon { @apply inline-flex items-center justify-center w-10 h-10 border border-outline rounded-xs text-on-surface hover:border-accent; }
+  .alert-error { @apply p-md bg-error-container text-on-error-container border border-error rounded-xs font-body text-body-sm; }
+  .alert-success { @apply p-md bg-success-container text-on-success-container border border-success rounded-xs font-body text-body-sm; }
+  .th { @apply py-md px-lg; }
+  .thead { @apply border-b border-outline bg-surface-container-low font-mono text-mono-sm uppercase text-on-surface-variant; }
+  .tbody { @apply divide-y divide-outline font-body text-body-sm; }
+  .badge { @apply px-sm py-xs font-mono text-label-sm uppercase rounded-xs whitespace-nowrap; }
+  .link-gold { @apply font-label text-label-md uppercase text-warning hover:underline; }
+  .h1 { @apply font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface; }
+  .h2 { @apply font-headline text-headline-sm text-on-surface; }
+}
+
+:focus-visible { outline: 2px solid #B58A45; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* Le composant routé remplace les enfants directs de <main> dans la maquette : on reproduit son flex-col gap-xl. */
+#contenu > :not(router-outlet) { display: flex; flex-direction: column; gap: 32px; }

@@ -1,4 +1,88 @@
-<main>
-  <h1>Hello, {{ title() }}</h1>
+<div class="min-h-screen flex flex-col">
+  @if (showHeader()) {
+    <header class="sticky top-0 z-30 bg-surface-container border-b border-outline">
+      <div class="max-w-[1440px] mx-auto px-lg md:px-2xl h-20 flex items-center justify-between gap-lg">
+        <a routerLink="/" class="font-headline text-headline-sm tracking-widest text-on-surface uppercase">AURO<span class="text-warning">DRIVE</span></a>
+        <nav aria-label="Navigation principale" class="hidden lg:flex items-center gap-xl">
+          @for (l of links; track l.label) {
+            <a [routerLink]="l.route" routerLinkActive="!text-warning border-b border-accent pb-xs" [routerLinkActiveOptions]="{ exact: l.route === '/' }" class="font-label text-label-lg text-on-surface-variant hover:text-warning transition-colors duration-state-change">{{ l.label }}</a>
+          }
+        </nav>
+        <div class="hidden md:flex items-center gap-sm">
+          @if (auth.isLoggedIn()) {
+            <a [routerLink]="auth.isAdmin() ? '/admin' : '/espace'" class="inline-flex items-center justify-center min-h-[40px] px-md bg-primary text-on-primary border border-primary rounded-xs font-label text-label-md uppercase tracking-wider hover:bg-accent hover:border-accent hover:text-on-accent transition-colors duration-state-change">{{ auth.isAdmin() ? 'Administration' : 'Mon espace' }}</a>
+            <button type="button" (click)="logout()" class="inline-flex items-center justify-center min-h-[40px] px-md bg-surface-container text-on-surface border border-outline-strong rounded-xs font-label text-label-md uppercase tracking-wider hover:border-primary transition-colors duration-state-change">Déconnexion</button>
+          } @else {
+            <a routerLink="/connexion" class="inline-flex items-center justify-center min-h-[40px] px-md bg-surface-container text-on-surface border border-outline-strong rounded-xs font-label text-label-md uppercase tracking-wider hover:border-primary transition-colors duration-state-change">Connexion</a>
+            <a routerLink="/inscription" class="inline-flex items-center justify-center min-h-[40px] px-md bg-primary text-on-primary border border-primary rounded-xs font-label text-label-md uppercase tracking-wider hover:bg-accent hover:border-accent hover:text-on-accent transition-colors duration-state-change">Inscription</a>
+          }
+        </div>
+        <button type="button" aria-label="Ouvrir le menu" [attr.aria-expanded]="open()" (click)="open.set(!open())" class="lg:hidden btn-icon"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span></button>
+      </div>
+      @if (open()) {
+        <nav aria-label="Menu mobile" class="lg:hidden bg-surface-container border-t border-outline px-lg py-md flex flex-col gap-sm">
+          @for (l of links; track l.label) {
+            <a [routerLink]="l.route" (click)="open.set(false)" routerLinkActive="!text-warning" [routerLinkActiveOptions]="{ exact: l.route === '/' }" class="py-sm min-h-[44px] flex items-center font-label text-label-lg text-on-surface-variant border-b border-outline">{{ l.label }}</a>
+          }
+          @if (auth.isLoggedIn()) {
+            <div class="grid grid-cols-2 gap-sm pt-sm">
+              <a [routerLink]="auth.isAdmin() ? '/admin' : '/espace'" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] bg-primary text-on-primary rounded-xs font-label text-label-md uppercase">Mon espace</a>
+              <button type="button" (click)="logout()" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Déconnexion</button>
+            </div>
+          } @else {
+            <div class="grid grid-cols-2 gap-sm pt-sm">
+              <a routerLink="/connexion" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Connexion</a>
+              <a routerLink="/inscription" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] bg-primary text-on-primary rounded-xs font-label text-label-md uppercase">Inscription</a>
+            </div>
+          }
+        </nav>
+      }
+    </header>
+  }
+
   <router-outlet />
-</main>
+
+  @if (isHome()) {
+    <app-liste [vehicles]="vehicles()" />
+    <app-about />
+    <app-services />
+    <app-contact />
+  }
+
+  @if (showHeader()) {
+    <footer id="contact" class="bg-surface-dark text-on-surface-dark border-t border-outline-strong">
+      <div class="max-w-[1440px] mx-auto px-lg md:px-2xl pt-2xl pb-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-xl pb-2xl">
+          <div class="flex flex-col gap-md">
+            <a routerLink="/" class="font-headline text-headline-sm tracking-widest uppercase text-on-surface-dark">AURO<span class="text-accent">DRIVE</span></a>
+            <p class="font-body text-body-sm text-outline-strong max-w-xs">Votre partenaire automobile à Antananarivo. Des véhicules de caractère et une expérience pensée autour de vos envies.</p>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-label text-label-lg uppercase text-on-surface-dark mb-xs">Navigation</h3>
+            <a routerLink="/" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Accueil</a>
+            <a routerLink="/vehicules" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Nos véhicules</a>
+            <a routerLink="/a-propos" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">À propos</a>
+            <a routerLink="/services" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Services</a>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-label text-label-lg uppercase text-on-surface-dark mb-xs">Services</h3>
+            <a routerLink="/vehicules" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Location de véhicules</a>
+            <a routerLink="/vehicules" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Demande de location</a>
+            <a routerLink="/connexion" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Espace client</a>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-label text-label-lg uppercase text-on-surface-dark mb-xs">Contact</h3>
+            <p class="font-body text-body-sm text-outline-strong">Antananarivo, Madagascar</p>
+            <a href="mailto:contact@aurodrive.mg" class="font-mono text-mono-sm text-accent hover:underline">contact@aurodrive.mg</a>
+            <a routerLink="/contact" class="font-body text-body-sm text-outline-strong hover:text-accent transition-colors">Nous contacter</a>
+          </div>
+        </div>
+        <div class="border-t border-outline-strong pt-lg flex flex-wrap items-center justify-between gap-md font-mono text-mono-sm text-outline-strong">
+          <span>© 2026 AURODRIVE. Tous droits réservés.</span><span>Antananarivo · Madagascar</span>
+        </div>
+      </div>
+    </footer>
+  }
+
+  <app-toasts />
+</div>
