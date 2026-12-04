@@ -1,6 +1,6 @@
 import { Injectable, Injector, effect, inject, signal } from '@angular/core';
 import { LogEntry, Payment, PayMethod, Perm, Rental, RentalStatus, Settings, User, Vehicle, VehicleStatus } from './models';
-import { seedPayments, seedRentals, seedSettings, seedUsers, seedVehicles } from './seed';
+import { seedPayments, seedRentals, seedSettings, seedTestUser, seedUsers, seedVehicles } from './seed';
 import { addDays, diffDays, hashPassword, slug, today } from './utils';
 import { AuthService } from './auth';
 
@@ -16,7 +16,10 @@ const ACTIVE: RentalStatus[] = ['Approuvée', 'En cours'];
 @Injectable({ providedIn: 'root' })
 export class Store {
   private injector = inject(Injector);
+  /** Catalogue administré (CRUD admin). */
   vehicles = signal<Vehicle[]>([]);
+  /** Catalogue public/client, volontairement séparé : sans base de données, les deux sites ont leurs propres données. */
+  publicVehicles = signal<Vehicle[]>([]);
   users = signal<User[]>([]);
   rentals = signal<Rental[]>([]);
   payments = signal<Payment[]>([]);
@@ -27,18 +30,28 @@ export class Store {
     let ok = false;
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const d = JSON.parse(raw); this.vehicles.set(d.vehicles); this.users.set(d.users); this.rentals.set(d.rentals); this.payments.set(d.payments); this.settings.set(d.settings); ok = true; }
+      if (raw) {
+        const d = JSON.parse(raw);
+        this.vehicles.set(d.vehicles);
+        this.publicVehicles.set(d.publicVehicles ?? structuredClone(d.vehicles));
+        this.users.set(d.users); this.rentals.set(d.rentals); this.payments.set(d.payments); this.settings.set(d.settings); ok = true;
+      }
     } catch { /* données corrompues : on repart de la démo */ }
     if (!ok) this.reset();
+    // Migration douce : garantit la présence du compte de démonstration Test / azerty,
+    // même si les données proviennent d'une ancienne version du localStorage.
+    if (!this.users().some(u => u.username?.toLowerCase() === 'test')) this.users.update(l => [seedTestUser(), ...l]);
     effect(() => {
-      const data = JSON.stringify({ vehicles: this.vehicles(), users: this.users(), rentals: this.rentals(), payments: this.payments(), settings: this.settings() });
+      const data = JSON.stringify({ vehicles: this.vehicles(), publicVehicles: this.publicVehicles(), users: this.users(), rentals: this.rentals(), payments: this.payments(), settings: this.settings() });
       try { localStorage.setItem(KEY, data); this.storageError.set(false); } catch { this.storageError.set(true); }
     });
   }
 
   reset() {
     const v = seedVehicles(), u = seedUsers(), r = seedRentals(u, v);
-    this.vehicles.set(v); this.users.set(u); this.rentals.set(r); this.payments.set(seedPayments(r)); this.settings.set(seedSettings());
+    this.vehicles.set(v);
+    this.publicVehicles.set(structuredClone(v));
+    this.users.set(u); this.rentals.set(r); this.payments.set(seedPayments(r)); this.settings.set(seedSettings());
   }
 
   private get auth() { return this.injector.get(AuthService); }
@@ -47,12 +60,14 @@ export class Store {
 
   // ---------- lectures ----------
   vehicle = (id: string) => this.vehicles().find(v => v.id === id);
+  publicVehicle = (id: string) => this.publicVehicles().find(v => v.id === id);
   user = (id: string) => this.users().find(u => u.id === id);
   clients = () => this.users().filter(u => u.role === 'client');
   admins = () => this.users().filter(u => u.role !== 'client');
   rentalByRef = (ref: string) => this.rentals().find(r => r.ref === ref);
   userName = (id: string) => { const u = this.user(id); return u ? `${u.firstName} ${u.lastName}` : '—'; };
   vehicleName = (id: string) => this.vehicle(id)?.name ?? '—';
+  publicVehicleName = (id: string) => this.publicVehicle(id)?.name ?? this.vehicleName(id);
   isLate = (r: Rental) => r.status === 'En cours' && r.end < today();
   paymentsOf = (rentalId: string) => this.payments().filter(p => p.rentalId === rentalId);
   /** Statut réel : un véhicule en cours de location apparaît « Loué ». */
@@ -82,7 +97,7 @@ export class Store {
   submitRequest(i: { vehicleId: string; start: string; end: string; pickup: string; dropoff: string; extra?: string; phone?: string }): Rental {
     const user = this.auth.user();
     if (!user || user.role !== 'client') throw new ApiError('Connectez-vous avec un compte client pour envoyer une demande.');
-    const v = this.vehicle(i.vehicleId);
+    const v = this.publicVehicle(i.vehicleId);
     if (!v || v.status === 'Désactivé') throw new ApiError("Ce véhicule n'est pas disponible à la location.");
     if (!i.start || !i.end) throw new ApiError('Renseignez les dates de départ et de retour.');
     if (i.start < today()) throw new ApiError('La date de départ ne peut pas être dans le passé.');
@@ -184,6 +199,12 @@ export class Store {
   setVehicleStatus(id: string, status: VehicleStatus) {
     this.need('vehicles');
     this.vehicles.update(l => l.map(v => (v.id === id ? { ...v, status } : v)));
+  }
+  /** Suppression définitive d'un produit (CRUD admin, sans base de données). */
+  deleteVehicle(id: string) {
+    this.need('vehicles');
+    if (!this.vehicle(id)) throw new ApiError('Véhicule introuvable.');
+    this.vehicles.update(l => l.filter(v => v.id !== id));
   }
 
   // ---------- utilisateurs ----------

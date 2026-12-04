@@ -1,0 +1,55 @@
+<app-auth-shell [img]="img" alt="Porsche 718 Cayman AURODRIVE" eyebrow="Espace client AURODRIVE"
+  heading="Retrouvez vos demandes et préparez votre prochain trajet."
+  text="Accédez au suivi de vos locations à Antananarivo, consultez vos justificatifs et gagnez du temps lors de vos prochaines réservations." foot="Service 24/7">
+  @if (!forgot()) {
+    <div class="flex flex-col gap-xs mb-xl">
+      <span class="font-mono text-mono-sm uppercase text-warning">Accès membre</span>
+      <h1 class="font-headline text-headline-md text-on-surface">Connexion à votre compte</h1>
+      <p class="font-body text-body-sm text-on-surface-variant">Saisissez votre identifiant et votre mot de passe pour accéder à votre espace personnel.</p>
+    </div>
+    @if (err()) { <div role="alert" class="mb-lg alert-error">{{ err() }}</div> }
+    @if (ok()) { <div role="status" class="mb-lg alert-success">{{ ok() }}</div> }
+    <form (ngSubmit)="submit()" novalidate class="flex flex-col gap-lg">
+      <label class="flex flex-col gap-xs"><span class="lbl">Identifiant ou adresse e-mail</span>
+        <input name="email" type="text" autocomplete="username" required placeholder="Test ou vous@exemple.mg" class="input" [attr.aria-invalid]="!!err()" [(ngModel)]="email"></label>
+      <div class="flex flex-col gap-xs">
+        <label for="login-password" class="lbl">Mot de passe</label>
+        <div class="relative flex items-center">
+          <input id="login-password" name="pw" [type]="show() ? 'text' : 'password'" autocomplete="current-password" required placeholder="Votre mot de passe" [(ngModel)]="pw"
+                 class="w-full min-h-[44px] pl-md pr-2xl bg-surface-container-low text-on-surface border border-outline rounded-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-accent focus:ring-0 focus:outline-none">
+          <button type="button" (click)="show.set(!show())" [attr.aria-label]="show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" class="absolute right-xs inline-flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ show() ? 'visibility_off' : 'visibility' }}</span></button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-sm">
+        <label class="inline-flex items-center gap-sm cursor-pointer min-h-[44px]">
+          <input name="remember" type="checkbox" [(ngModel)]="remember" class="w-4 h-4 rounded-xs border-outline-strong text-primary focus:ring-accent">
+          <span class="font-body text-body-sm text-on-surface">Se souvenir de moi</span></label>
+        <button type="button" (click)="forgot.set(true); err.set('')" class="min-h-[44px] font-body text-body-sm text-warning hover:underline">Mot de passe oublié ?</button>
+      </div>
+      <button type="submit" class="btn-primary !min-h-[48px] w-full">Se connecter</button>
+    </form>
+    <div class="mt-xl pt-lg border-t border-outline flex flex-wrap items-center justify-between gap-sm">
+      <span class="font-body text-body-sm text-on-surface-variant">Pas encore de compte ?</span>
+      <a routerLink="/inscription" class="font-label text-label-lg uppercase text-warning hover:underline shrink-0 min-h-[44px] inline-flex items-center">Créer un compte</a>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-xs mb-xl">
+      <span class="font-mono text-mono-sm uppercase text-warning">Récupération</span>
+      <h2 class="font-headline text-headline-md text-on-surface">Mot de passe oublié</h2>
+      <p class="font-body text-body-sm text-on-surface-variant">Entrez l'adresse e-mail associée à votre compte pour recevoir un lien de réinitialisation sécurisé.</p>
+    </div>
+    @if (err()) { <div role="alert" class="mb-lg alert-error">{{ err() }}</div> }
+    @if (ok()) { <div role="status" class="mb-lg alert-success">{{ ok() }}
+      @if (link()) { <br><a [routerLink]="link()" class="underline break-all">Mode démonstration : ouvrir le lien de réinitialisation</a> }</div> }
+    <form (ngSubmit)="sendReset()" novalidate class="flex flex-col gap-lg">
+      <label class="flex flex-col gap-xs"><span class="lbl">Adresse e-mail</span>
+        <input name="femail" type="email" autocomplete="email" required placeholder="vous@exemple.mg" class="input" [(ngModel)]="email"></label>
+      <button type="submit" class="btn-primary !min-h-[48px] w-full">Envoyer le lien de récupération</button>
+    </form>
+    <div class="mt-xl pt-lg border-t border-outline">
+      <button type="button" (click)="forgot.set(false); err.set(''); ok.set('')" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span><span>Retour à la connexion</span></button>
+    </div>
+  }
+</app-auth-shell>

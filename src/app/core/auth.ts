@@ -37,16 +37,13 @@ export class AuthService {
     } catch { return null; }
   }
 
-  login(email: string, password: string, remember: boolean, expectedRole?: 'admin' | 'client'): User {
-    const key = email.trim().toLowerCase(), t = this.tries.get(key);
+  login(identifier: string, password: string, remember: boolean): User {
+    const key = identifier.trim().toLowerCase(), t = this.tries.get(key);
     if (t && t.until > Date.now()) throw new AuthError(`Trop de tentatives. Réessayez dans ${Math.ceil((t.until - Date.now()) / 1000)} s.`);
-    const u = this.store().users().find(x => x.email.toLowerCase() === key);
+    const u = this.store().users().find(x => x.email.toLowerCase() === key || (x.username ?? '').toLowerCase() === key);
     if (!u || u.passHash !== hashPassword(password)) {
       const n = (t?.n ?? 0) + 1; this.tries.set(key, { n, until: n >= MAX_TRIES ? Date.now() + LOCK_MS : 0 });
-      throw new AuthError('Adresse e-mail ou mot de passe incorrect.');
-    }
-    if (expectedRole && (expectedRole === 'client' ? u.role !== 'client' : u.role === 'client')) {
-      throw new AuthError('Ces identifiants ne correspondent pas à cet espace.');
+      throw new AuthError('Identifiant ou mot de passe incorrect.');
     }
     if (!u.active) throw new AuthError("Ce compte est désactivé. Contactez l'agence AURODRIVE.");
     this.tries.delete(key);

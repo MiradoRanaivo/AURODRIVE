@@ -1,0 +1,15 @@
+@if (open()) {
+  <div class="fixed inset-0 z-40 flex items-center justify-center p-md bg-surface-dark/60" (click)="closed.emit()" (keydown.escape)="closed.emit()">
+    <div role="dialog" aria-modal="true" [attr.aria-label]="title()" tabindex="-1" (click)="$event.stopPropagation()" (keydown.escape)="closed.emit()"
+         class="w-full bg-surface-container border border-outline rounded-xs p-lg md:p-xl flex flex-col gap-lg max-h-[90vh] overflow-y-auto" [class]="wide() ? 'max-w-2xl' : 'max-w-md'">
+      <div class="flex items-start justify-between gap-md border-b border-outline pb-md">
+        <div>
+          @if (eyebrow()) { <span class="eyebrow">{{ eyebrow() }}</span> }
+          <h2 class="h2">{{ title() }}</h2>
+        </div>
+        <button type="button" class="btn-icon shrink-0" aria-label="Fermer" (click)="closed.emit()"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span></button>
+      </div>
+      <ng-content />
+    </div>
+  </div>
+}

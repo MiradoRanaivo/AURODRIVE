@@ -11,6 +11,8 @@ export const PERMS: { key: Perm; label: string }[] = [
 
 export interface User {
   id: string; firstName: string; lastName: string; email: string; phone: string; role: Role;
+  /** Identifiant de connexion facultatif (utilisé pour le compte de démonstration « Test »). */
+  username?: string;
   active: boolean; createdAt: string; lastLogin?: string; passHash: string; adminNote?: string;
 }
 

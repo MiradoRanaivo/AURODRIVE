@@ -5,6 +5,8 @@ import { addDays, hashPassword, pad, parseISO, toISO, today } from './utils';
 /** Données de démonstration (clairement fictives). Les dates sont relatives à aujourd'hui pour rester cohérentes. */
 export const DEMO_ADMIN = { email: 'admin@aurodrive.mg', password: 'Admin#2026' };
 export const DEMO_CLIENT = { email: 'andry.rakoto@exemple.mg', password: 'Client#2026' };
+/** Compte demandé par le TP Angular : identifiant « Test », mot de passe « azerty ». */
+export const DEMO_TEST = { login: 'Test', password: 'azerty' };
 
 const U = 'https://images.unsplash.com/';
 const q = '?auto=format&fit=crop&w=1000&q=85';
@@ -29,7 +31,7 @@ export function seedVehicles(): Vehicle[] {
         docs: 'CIN ou Passeport, Permis de conduire, Justificatif de domicile.', handover: 'Véhicule remis chargé à 90 % minimum à Antananarivo.' } },
     { ...base, id: 'berline-sport', brand: 'AURODRIVE Select', model: 'Berline Sport', name: 'Berline Sport', category: 'Berline', price: 350000, seats: 5, doors: 4,
       transmission: 'Automatique', fuel: 'Essence', engine: '4 cylindres turbo', power: 'Non communiquée', consumption: 'Non communiquée',
-      usage: 'Affaires & déplacements longue distance', status: 'Disponible', fallback: U + 'photo-1555215695-3004980adade' + q,
+      usage: 'Affaires & déplacements longue distance', status: 'Disponible', fallback: U + 'photo-1549317661-bd32c8ce0db2' + q,
       description: 'Berline dynamique conjuguant tenue de route incisive et confort de grand tourisme, idéale pour les rendez-vous professionnels et les trajets interurbains.',
       gallery: [{ src: IMG.berlineSport, alt: 'Berline Sport — Vue principale' }],
       rental: { conditions: 'Âge minimum 23 ans, permis B valide depuis 2 ans.', deposit: 'Caution demandée à la signature du contrat.',
@@ -61,6 +63,12 @@ export function seedVehicles(): Vehicle[] {
 const FIRST = ['Hanta', 'Tojo', 'Fara', 'Nirina', 'Rindra', 'Mamy', 'Voahangy', 'Fidy', 'Soa', 'Haja', 'Njaka', 'Tsiory', 'Mialy', 'Rado'];
 const LAST = ['Razafy', 'Randria', 'Rakotoarison', 'Ravelo', 'Rasolofo', 'Andrianina', 'Rafanomezana'];
 
+export function seedTestUser(): User {
+  return { id: 'adm-test', firstName: 'Test', lastName: 'Utilisateur', email: 'test@aurodrive.mg', phone: '+261 34 00 000 00',
+    role: 'super_admin', username: DEMO_TEST.login, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
+    passHash: hashPassword(DEMO_TEST.password) };
+}
+
 export function seedUsers(): User[] {
   const pw = hashPassword(DEMO_CLIENT.password), now = today();
   const mk = (id: string, first: string, last: string, role: User['role'], ago: number, phone: string, email?: string, pass = pw): User => ({
@@ -69,6 +77,7 @@ export function seedUsers(): User[] {
   });
   const ap = hashPassword(DEMO_ADMIN.password);
   const users: User[] = [
+    seedTestUser(),
     mk('adm-1', 'Tiana', 'Randria', 'super_admin', 400, '+261 34 11 111 11', DEMO_ADMIN.email, ap),
     mk('adm-2', 'Voary', 'Rakotondrabe', 'gestionnaire', 300, '+261 34 22 222 22', 'voary@aurodrive.mg', ap),
     mk('adm-3', 'Faniry', 'Ramanana', 'agent', 120, '+261 34 33 333 33', 'faniry@aurodrive.mg', ap),
