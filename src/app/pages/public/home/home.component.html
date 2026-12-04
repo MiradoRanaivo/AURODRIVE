@@ -1,0 +1,24 @@
+<section class="hero" aria-label="Voitures à louer">
+  <div class="stage" #stage>
+    <h1 class="word" #word><span #wsp>AURODRIVE</span></h1>
+    <canvas #canvas class="scene" role="img" aria-label="Voiture noire en 3D, vue de profil, devant le mot AURODRIVE"></canvas>
+
+    <div class="cap" #cap>
+      @if (hero(); as h) {
+        <span>{{ h.name }}.</span><br>
+        <span>{{ h.category }}, {{ h.seats }} places.</span><br>
+        <span>{{ fmt(h.price) }} / jour.</span><br>
+        <a [routerLink]="['/vehicules', h.id]">Réserver <span aria-hidden="true">→</span></a>
+      }
+    </div>
+
+    @if (hero(); as h) {
+      <nav class="idx" aria-label="Véhicule vedette">
+        <a [routerLink]="['/vehicules', h.id]" [attr.aria-label]="'Voir ' + h.name" aria-current="true">01</a>
+      </nav>
+    }
+
+    <a routerLink="/vehicules" class="hint">Voir les véhicules <span aria-hidden="true">↓</span></a>
+    <div class="load" #load role="status">Chargement…</div>
+  </div>
+</section>
