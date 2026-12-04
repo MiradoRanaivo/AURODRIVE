@@ -1,0 +1,17 @@
+@if (r(); as r) {
+  <a routerLink="/espace/demandes" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning w-fit"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>Mes demandes</a>
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="flex flex-col gap-xs"><span class="eyebrow">Détail de la demande</span><h1 class="h1 font-mono">{{ r.ref }}</h1></div><app-badge [label]="r.status" />
+  </div>
+  @if (r.status === 'En attente') { <div class="p-md bg-warning-container text-on-warning-container rounded-xs font-body text-body-sm">Votre demande est en cours d'examen. Ce n'est pas encore une réservation confirmée.</div> }
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+    <div class="card bg-surface-container-low p-md flex flex-col gap-xs"><span class="eyebrow">Véhicule</span><strong class="font-title text-title-md">{{ store.publicVehicleName(r.vehicleId) }}</strong><span class="font-mono text-mono-sm text-on-surface-variant">{{ fmt(r.dailyPrice) }} / jour</span></div>
+    <div class="card bg-surface-container-low p-md flex flex-col gap-xs"><span class="eyebrow">Dates</span><strong class="font-body text-body-md">{{ d(r.start) }} → {{ d(r.end) }} ({{ r.days }} j)</strong><span class="font-body text-body-sm text-on-surface-variant">Prise en charge : {{ r.pickup }}</span><span class="font-body text-body-sm text-on-surface-variant">Restitution : {{ r.dropoff }}</span></div>
+    <div class="card bg-surface-container-low p-md flex flex-col gap-xs"><span class="eyebrow">Montant estimé</span><strong class="font-title text-title-md text-warning tabular-nums">{{ fmt(r.total) }}</strong><span class="font-body text-body-sm text-on-surface-variant">Soumise le {{ dt(r.createdAt) }}</span></div>
+  </div>
+  @if (r.extra) { <section class="card p-lg"><span class="eyebrow">Informations complémentaires</span><p class="font-body text-body-md mt-sm">{{ r.extra }}</p></section> }
+  <section class="card p-lg"><h2 class="h2 mb-md">Suivi</h2>
+    <ol class="flex flex-col gap-sm">@for (h of r.history; track $index) { <li class="flex gap-md font-body text-body-sm"><span class="font-mono text-mono-sm text-on-surface-variant w-36 shrink-0">{{ dt(h.at) }}</span><span>{{ h.text }}</span></li> }</ol></section>
+  @if (r.status === 'En attente' || r.status === 'Approuvée') { <div><button type="button" class="btn-danger" (click)="ask.set(true)">Annuler cette demande</button></div> }
+  <app-confirm [open]="ask()" title="Annuler la demande ?" message="Cette action est définitive. La demande passera au statut « Annulée »." confirmLabel="Annuler la demande" [danger]="true" (cancel)="ask.set(false)" (confirm)="cancel()" />
+} @else { <div class="card p-2xl text-center"><h1 class="h2">Demande introuvable</h1><a routerLink="/espace/demandes" class="btn-primary mt-md">Mes demandes</a></div> }

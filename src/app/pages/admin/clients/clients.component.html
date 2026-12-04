@@ -1,0 +1,24 @@
+<app-page-head title="Clients" sub="Gérez les comptes et les relations clients." />
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+  <app-stat label="Total clients" [value]="all().length" /><app-stat label="Nouveaux (30 j)" [value]="fresh()" tone="ok" />
+  <app-stat label="Clients actifs" [value]="all().filter(c => c.active).length" /><app-stat label="Ayant déjà loué" [value]="renters()" />
+</section>
+<section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-md items-end">
+  <label class="flex flex-col gap-xs md:col-span-2"><span class="lbl">Rechercher</span><input type="search" class="input" placeholder="Nom, e-mail ou téléphone…" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
+  <label class="flex flex-col gap-xs"><span class="lbl">Statut</span><select class="input" [ngModel]="st()" (ngModelChange)="st.set($event); page.set(1)"><option value="">Tous</option><option value="a">Actif</option><option value="i">Inactif</option></select></label>
+</div></section>
+<section class="card overflow-hidden"><div class="overflow-x-auto">
+  <table class="w-full text-left border-collapse">
+    <thead><tr class="thead"><th class="th">Client</th><th class="th hidden md:table-cell">E-mail</th><th class="th hidden lg:table-cell">Téléphone</th><th class="th hidden sm:table-cell">Locations</th><th class="th hidden xl:table-cell">Inscription</th><th class="th">Statut</th><th class="th text-right">Actions</th></tr></thead>
+    <tbody class="tbody">
+      @for (c of paged(); track c.id) {
+        <tr class="hover:bg-surface-container-low">
+          <td class="th"><div class="flex items-center gap-sm"><span class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0">{{ ini(c.firstName, c.lastName) }}</span><span class="text-on-surface">{{ c.firstName }} {{ c.lastName }}</span></div></td>
+          <td class="th hidden md:table-cell text-on-surface-variant">{{ c.email }}</td><td class="th hidden lg:table-cell font-mono text-mono-sm">{{ c.phone }}</td>
+          <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ n(c.id) }}</td><td class="th hidden xl:table-cell text-on-surface-variant tabular-nums">{{ d(c.createdAt) }}</td>
+          <td class="th"><app-badge [label]="c.active ? 'Actif' : 'Inactif'" /></td>
+          <td class="th text-right"><a [routerLink]="['/admin/clients', c.id]" class="link-gold">Consulter</a></td>
+        </tr>
+      } @empty { <tr><td colspan="7" class="py-2xl text-center text-on-surface-variant">Aucun client.</td></tr> }
+    </tbody>
+  </table></div><app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" /></section>

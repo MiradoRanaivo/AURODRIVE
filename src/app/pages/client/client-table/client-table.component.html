@@ -1,0 +1,21 @@
+<div class="overflow-x-auto">
+  <table class="w-full text-left border-collapse">
+    <thead><tr class="thead">
+      <th class="th">Référence</th><th class="th">Véhicule</th><th class="th hidden md:table-cell">Départ</th><th class="th hidden md:table-cell">Retour</th>
+      <th class="th hidden sm:table-cell">Montant estimé</th><th class="th">Statut</th><th class="th hidden lg:table-cell">Soumise le</th><th class="th text-right"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody class="tbody">
+      @for (r of rows(); track r.id) {
+        <tr class="hover:bg-surface-container-low">
+          <td class="th font-mono text-mono-sm text-on-surface">{{ r.ref }}</td>
+          <td class="th text-on-surface">{{ store.publicVehicleName(r.vehicleId) }}</td>
+          <td class="th hidden md:table-cell text-on-surface-variant tabular-nums">{{ d(r.start) }}</td>
+          <td class="th hidden md:table-cell text-on-surface-variant tabular-nums">{{ d(r.end) }}</td>
+          <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td>
+          <td class="th"><app-badge [label]="r.status" /></td>
+          <td class="th hidden lg:table-cell text-on-surface-variant tabular-nums">{{ d(r.createdAt) }}</td>
+          <td class="th text-right"><a [routerLink]="['/espace/demandes', r.ref]" class="link-gold">Détails</a></td>
+        </tr>
+      } @empty { <tr><td colspan="8" class="py-2xl px-lg text-center text-on-surface-variant">Aucune demande pour le moment.</td></tr> }
+    </tbody>
+  </table>
+</div>

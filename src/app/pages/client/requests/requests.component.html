@@ -1,0 +1,6 @@
+<app-page-head [title]="history ? 'Historique' : 'Mes demandes'" [sub]="history ? 'Vos anciennes locations et demandes.' : 'Suivez l\'état de vos demandes de location.'" />
+<section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-md items-end">
+  <label class="flex flex-col gap-xs"><span class="lbl">Référence ou véhicule</span><input type="search" class="input" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
+  <label class="flex flex-col gap-xs"><span class="lbl">Statut</span><select class="input" [ngModel]="st()" (ngModelChange)="st.set($event); page.set(1)"><option value="">Tous</option>@for (s of statuses; track s) { <option>{{ s }}</option> }</select></label>
+</div></section>
+<section class="card overflow-hidden"><app-client-table [rows]="paged()" /><app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" /></section>
