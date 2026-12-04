@@ -1,4 +1,0 @@
--Formulaire connexion = admin, patient
--patient = resultat, demande rendez-vous
--page admin
--design

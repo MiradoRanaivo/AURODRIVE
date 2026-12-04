@@ -1,0 +1,9 @@
+<div class="fixed bottom-md right-md z-50 flex flex-col gap-sm max-w-sm" role="status" aria-live="polite">
+  @for (t of toast.items(); track t.id) {
+    <div class="flex items-start gap-sm p-md border rounded-xs font-body text-body-sm shadow-[0_14px_35px_rgba(25,30,35,0.08)]"
+         [class]="t.kind === 'ok' ? 'bg-success-container text-on-success-container border-success' : 'bg-error-container text-on-error-container border-error'">
+      <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">{{ t.kind === 'ok' ? 'check_circle' : 'error' }}</span>
+      <span>{{ t.text }}</span>
+    </div>
+  }
+</div>
