@@ -3,7 +3,7 @@
   <div class="flex flex-wrap items-center justify-between gap-md">
     <div class="flex items-center gap-md"><span class="w-16 h-16 rounded-xs bg-primary text-on-primary font-headline text-headline-sm flex items-center justify-center">{{ ini(c.firstName, c.lastName) }}</span>
       <div class="flex flex-col gap-xs"><h1 class="h1">{{ c.firstName }} {{ c.lastName }}</h1><span class="font-mono text-mono-sm text-on-surface-variant">Inscrit le {{ d(c.createdAt) }}</span></div></div>
-    <div class="flex flex-wrap gap-sm items-center"><app-badge [label]="c.active ? 'Actif' : 'Inactif'" />
+    <div class="flex flex-wrap gap-sm items-center"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ c.active ? 'Actif' : 'Inactif' }}</span>
       @if (auth.can('clients')) { <button class="btn-secondary" (click)="edit.set(true)">Modifier</button>
         <button class="btn-danger" (click)="toggle.set(true)">{{ c.active ? 'Désactiver le compte' : 'Réactiver le compte' }}</button> }</div>
   </div>
@@ -15,19 +15,19 @@
   </div>
   <section class="card overflow-hidden"><div class="p-lg border-b border-outline"><h2 class="h2">Demandes et locations</h2></div><div class="overflow-x-auto">
     <table class="w-full text-left border-collapse"><thead><tr class="thead"><th class="th">Référence</th><th class="th">Véhicule</th><th class="th hidden sm:table-cell">Période</th><th class="th hidden sm:table-cell">Montant</th><th class="th">Statut</th></tr></thead>
-      <tbody class="tbody">@for (r of rs(); track r.id) { <tr><td class="th font-mono text-mono-sm"><a [routerLink]="['/admin/locations', r.ref]" class="hover:underline">{{ r.ref }}</a></td><td class="th">{{ store.vehicleName(r.vehicleId) }}</td><td class="th hidden sm:table-cell tabular-nums text-on-surface-variant">{{ d(r.start) }} → {{ d(r.end) }}</td><td class="th hidden sm:table-cell font-mono text-mono-sm">{{ fmt(r.total) }}</td><td class="th"><app-badge [label]="r.status" /></td></tr> }
+      <tbody class="tbody">@for (r of rs(); track r.id) { <tr><td class="th font-mono text-mono-sm"><a [routerLink]="['/admin/locations', r.ref]" class="hover:underline">{{ r.ref }}</a></td><td class="th">{{ store.vehicleName(r.vehicleId) }}</td><td class="th hidden sm:table-cell tabular-nums text-on-surface-variant">{{ d(r.start) }} → {{ d(r.end) }}</td><td class="th hidden sm:table-cell font-mono text-mono-sm">{{ fmt(r.total) }}</td><td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ r.status }}</span></td></tr> }
       @empty { <tr><td colspan="5" class="py-xl text-center text-on-surface-variant">Aucun historique.</td></tr> }</tbody></table></div></section>
   <section class="card overflow-hidden"><div class="p-lg border-b border-outline"><h2 class="h2">Paiements</h2></div><div class="overflow-x-auto">
     <table class="w-full text-left border-collapse"><thead><tr class="thead"><th class="th">Référence</th><th class="th">Montant</th><th class="th hidden sm:table-cell">Moyen</th><th class="th">Statut</th></tr></thead>
-      <tbody class="tbody">@for (p of ps(); track p.id) { <tr><td class="th font-mono text-mono-sm">{{ p.ref }}</td><td class="th font-mono text-mono-sm">{{ fmt(p.amount) }}</td><td class="th hidden sm:table-cell text-on-surface-variant">{{ p.method }}</td><td class="th"><app-badge [label]="p.status" /></td></tr> }
+      <tbody class="tbody">@for (p of ps(); track p.id) { <tr><td class="th font-mono text-mono-sm">{{ p.ref }}</td><td class="th font-mono text-mono-sm">{{ fmt(p.amount) }}</td><td class="th hidden sm:table-cell text-on-surface-variant">{{ p.method }}</td><td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ p.status }}</span></td></tr> }
       @empty { <tr><td colspan="4" class="py-xl text-center text-on-surface-variant">Aucun paiement.</td></tr> }</tbody></table></div></section>
 
-  <app-confirm [open]="toggle()" [title]="c.active ? 'Désactiver ce compte ?' : 'Réactiver ce compte ?'" message="Un compte désactivé ne peut plus se connecter." [confirmLabel]="c.active ? 'Désactiver' : 'Réactiver'" [danger]="c.active" (cancel)="toggle.set(false)" (confirm)="doToggle()" />
-  <app-modal [open]="edit()" title="Modifier les informations" eyebrow="Client" (closed)="edit.set(false)">
+  @if (toggle()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">{{ c.active ? 'Désactiver ce compte ?' : 'Réactiver ce compte ?' }}</h2><p class="font-body text-body-sm text-on-surface-variant">Un compte désactivé ne peut plus se connecter.</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="toggle.set(false)">Annuler</button><button type="button" [class]="c.active ? 'btn-danger' : 'btn-primary'" (click)="doToggle()">{{ c.active ? 'Désactiver' : 'Réactiver' }}</button></div></div></div> }
+  @if (edit()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="dialog" aria-modal="true" aria-label="Modifier les informations"><div class="w-full max-w-lg bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><header><span class="eyebrow">Client</span><h2 class="h2">Modifier les informations</h2></header>
     <form class="flex flex-col gap-md" (ngSubmit)="saveEdit()">
       <label class="flex flex-col gap-xs"><span class="lbl">Prénom</span><input class="input" name="f" [(ngModel)]="f.firstName"></label>
       <label class="flex flex-col gap-xs"><span class="lbl">Nom</span><input class="input" name="l" [(ngModel)]="f.lastName"></label>
       <label class="flex flex-col gap-xs"><span class="lbl">Téléphone</span><input class="input" name="p" [(ngModel)]="f.phone"></label>
       <div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="edit.set(false)">Annuler</button><button type="submit" class="btn-primary">Enregistrer</button></div>
-    </form></app-modal>
+    </form></div></div> }
 } @else { <div class="card p-2xl text-center"><h1 class="h2">Client introuvable</h1></div> }

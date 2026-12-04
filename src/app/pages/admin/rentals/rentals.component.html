@@ -1,10 +1,11 @@
-<app-page-head title="Locations" sub="Suivez les véhicules actuellement loués et leur historique." />
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Locations</h1><p class="font-body text-body-md text-on-surface-variant">Suivez les véhicules actuellement loués et leur historique.</p></div></header>
 <div role="tablist" aria-label="Filtrer les locations" class="flex flex-wrap gap-xs border-b border-outline">
   @for (t of tabs; track t) {
     <button type="button" role="tab" [attr.aria-selected]="tab() === t" (click)="tab.set(t); page.set(1)" class="px-md min-h-[44px] font-label text-label-lg -mb-px border-b-2"
             [class]="tab() === t ? 'border-accent text-on-surface' : 'border-transparent text-on-surface-variant hover:text-on-surface'">{{ t }} <span class="font-mono text-mono-sm text-on-surface-variant">{{ count(t) }}</span></button>
   }
 </div>
+<section class="card p-lg"><label class="flex flex-col gap-xs max-w-xl"><span class="lbl">Rechercher une location</span><input type="search" class="input" placeholder="Référence, client ou véhicule…" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label></section>
 <section class="card overflow-hidden"><div class="overflow-x-auto">
   <table class="w-full text-left border-collapse">
     <thead><tr class="thead"><th class="th">Référence</th><th class="th">Client</th><th class="th hidden md:table-cell">Véhicule</th><th class="th hidden lg:table-cell">Départ</th><th class="th hidden lg:table-cell">Retour</th><th class="th hidden sm:table-cell">Montant</th><th class="th">Statut</th><th class="th text-right"><span class="sr-only">Actions</span></th></tr></thead>
@@ -12,10 +13,10 @@
       @for (r of paged(); track r.id) {
         <tr class="hover:bg-surface-container-low"><td class="th font-mono text-mono-sm">{{ r.ref }}</td><td class="th">{{ store.userName(r.userId) }}</td><td class="th hidden md:table-cell text-on-surface-variant">{{ store.vehicleName(r.vehicleId) }}</td>
           <td class="th hidden lg:table-cell tabular-nums text-on-surface-variant">{{ d(r.start) }}</td><td class="th hidden lg:table-cell tabular-nums text-on-surface-variant">{{ d(r.end) }}</td>
-          <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td><td class="th"><app-badge [label]="store.isLate(r) ? 'En retard' : r.status" /></td>
+          <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td><td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ store.isLate(r) ? 'En retard' : r.status }}</span></td>
           <td class="th text-right"><a [routerLink]="['/admin/locations', r.ref]" class="link-gold">Détails</a></td></tr>
       } @empty { <tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune location dans cette catégorie.</td></tr> }
     </tbody>
   </table></div>
-  <app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" />
+  <nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav>
 </section>

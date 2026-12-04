@@ -3,11 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth';
 import { AUTH_IMG } from '../../../core/images';
-import { AuthShell } from '../../../shared/layouts';
 
 @Component({
   selector: 'app-reset',
-  imports: [FormsModule, RouterLink, AuthShell],
+  imports: [FormsModule, RouterLink],
   templateUrl: './reset.component.html',
   styleUrl: './reset.component.scss',
 })

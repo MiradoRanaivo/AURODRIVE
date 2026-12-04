@@ -19,9 +19,12 @@ const ROLES: AdminRole[] = ['super_admin', 'gestionnaire', 'agent', 'comptable']
 export class AdminAdmins {
   private store = inject(Store); private auth = inject(AuthService); private toast = inject(Toast);
   me = this.auth.user; roles = ROLES; label = ROLE_LABEL; perms = PERMS; d = fmtDate; dt = fmtDateTime;
-  addOpen = signal(false); permOpen = signal(false); toggle = signal<User | null>(null); err = signal('');
+  addOpen = signal(false); permOpen = signal(false); toggle = signal<User | null>(null); err = signal(''); q = signal('');
   nf = { firstName: '', lastName: '', email: '', phone: '', role: 'agent' as Role, password: '' };
-  list = computed(() => this.store.admins());
+  list = computed(() => {
+    const q = this.q().trim().toLowerCase();
+    return this.store.admins().filter(a => !q || `${a.firstName} ${a.lastName} ${a.email}`.toLowerCase().includes(q));
+  });
   has = (r: AdminRole, p: Perm) => this.store.settings().rolePerms[r].includes(p);
   togglePerm(r: AdminRole, p: Perm) { const cur = this.store.settings().rolePerms[r]; try { this.store.setRolePerms(r, cur.includes(p) ? cur.filter(x => x !== p) : [...cur, p]); } catch (e) { this.toast.err(e); } }
   setRole(a: User, r: Role) { try { this.store.setUserRole(a.id, r); this.toast.ok('Rôle modifié.'); } catch (e) { this.toast.err(e); } }

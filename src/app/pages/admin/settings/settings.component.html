@@ -1,4 +1,4 @@
-<app-page-head title="Paramètres" sub="Informations de l'entreprise et préférences de la plateforme." />
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Paramètres</h1><p class="font-body text-body-md text-on-surface-variant">Informations de l'entreprise et préférences de la plateforme.</p></div></header>
 <form class="flex flex-col gap-lg" (ngSubmit)="save()">
   <section class="card p-lg md:p-xl flex flex-col gap-md"><h2 class="h2">Informations de l'entreprise</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
@@ -17,4 +17,4 @@
 </form>
 <section class="card p-lg md:p-xl flex flex-wrap items-center justify-between gap-md"><div><h2 class="h2">Données de démonstration</h2><p class="font-body text-body-sm text-on-surface-variant">Remet la base de démonstration locale à son état initial.</p></div>
   <button class="btn-danger" type="button" (click)="ask.set(true)">Réinitialiser la démo</button></section>
-<app-confirm [open]="ask()" title="Réinitialiser les données ?" message="Toutes les modifications locales (véhicules, demandes, comptes créés) seront perdues." confirmLabel="Réinitialiser" [danger]="true" (cancel)="ask.set(false)" (confirm)="reset()" />
+@if (ask()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">Réinitialiser les données ?</h2><p class="font-body text-body-sm text-on-surface-variant">Toutes les modifications locales seront perdues.</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="ask.set(false)">Annuler</button><button type="button" class="btn-danger" (click)="reset()">Réinitialiser</button></div></div></div> }

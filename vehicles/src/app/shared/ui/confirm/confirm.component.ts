@@ -1,9 +1,8 @@
 import { Component, input, output } from '@angular/core';
-import { Modal } from '../modal/modal.component';
 
 @Component({
   selector: 'app-confirm',
-  imports: [Modal],
+  imports: [],
   templateUrl: './confirm.component.html',
   styleUrl: './confirm.component.scss',
 })

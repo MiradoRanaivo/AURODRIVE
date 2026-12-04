@@ -3,11 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Store } from '../../../core/store';
 import { fmtAr } from '../../../core/utils';
-import { Badge, ImgFallback } from '../../../shared/ui';
+import { ImgFallback } from '../../../shared/ui';
 
 @Component({
   selector: 'app-catalogue',
-  imports: [FormsModule, RouterLink, Badge, ImgFallback],
+  imports: [FormsModule, RouterLink, ImgFallback],
   templateUrl: './catalogue.component.html',
   styleUrl: './catalogue.component.scss',
 })

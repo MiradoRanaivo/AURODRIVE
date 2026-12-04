@@ -15,13 +15,16 @@ const TABS = ['Toutes', 'À venir', 'En cours', 'Terminées', 'En retard', 'Annu
   styleUrl: './rentals.component.scss',
 })
 export class AdminRentals {
-  store = inject(Store); fmt = fmtAr; d = fmtDate; tabs = TABS; tab = signal<(typeof TABS)[number]>('Toutes'); page = signal(1);
+  store = inject(Store); fmt = fmtAr; d = fmtDate; tabs = TABS; tab = signal<(typeof TABS)[number]>('Toutes'); page = signal(1); q = signal('');
   private base = computed(() => this.store.rentals().filter(r => r.status !== 'En attente' && r.status !== 'Refusée').sort((a, b) => b.start.localeCompare(a.start)));
   private match(t: string, r: Rental) {
     return t === 'Toutes' || (t === 'À venir' && r.status === 'Approuvée' && r.start >= today()) || (t === 'En cours' && r.status === 'En cours') || (t === 'Terminées' && r.status === 'Terminée') ||
       (t === 'En retard' && this.store.isLate(r)) || (t === 'Annulées' && r.status === 'Annulée');
   }
   count = (t: string) => this.base().filter(r => this.match(t, r)).length;
-  list = computed(() => this.base().filter(r => this.match(this.tab(), r)));
+  list = computed(() => {
+    const q = this.q().trim().toLowerCase();
+    return this.base().filter(r => this.match(this.tab(), r) && (!q || `${r.ref} ${this.store.userName(r.userId)} ${this.store.vehicleName(r.vehicleId)}`.toLowerCase().includes(q)));
+  });
   paged = computed(() => this.list().slice((this.page() - 1) * 8, this.page() * 8));
 }

@@ -3,11 +3,11 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '../../../core/store';
 import { fmtAr } from '../../../core/utils';
-import { Badge, ImgFallback } from '../../../shared/ui';
+import { ImgFallback } from '../../../shared/ui';
 
 @Component({
   selector: 'app-vehicle-detail',
-  imports: [RouterLink, Badge, ImgFallback],
+  imports: [RouterLink, ImgFallback],
   templateUrl: './vehicle-detail.component.html',
   styleUrl: './vehicle-detail.component.scss',
 })

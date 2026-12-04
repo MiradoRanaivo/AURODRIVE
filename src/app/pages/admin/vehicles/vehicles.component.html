@@ -1,10 +1,12 @@
-<app-page-head title="Véhicules" sub="Gérez la flotte automobile AURODRIVE.">
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Véhicules</h1><p class="font-body text-body-md text-on-surface-variant">Gérez la flotte automobile AURODRIVE.</p></div>
   <button type="button" (click)="openNew()" class="btn-primary uppercase"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span><span>Ajouter un véhicule</span></button>
-</app-page-head>
+</header>
 
 <section aria-label="Statistiques flotte" class="grid grid-cols-2 lg:grid-cols-4 gap-md">
-  <app-stat label="Total véhicules" [value]="kpi().total" /><app-stat label="Disponibles" [value]="kpi().avail" tone="ok" />
-  <app-stat label="Loués" [value]="kpi().rented" tone="warn" /><app-stat label="En maintenance" [value]="kpi().maint" />
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Total véhicules</span><strong class="block mt-sm font-headline text-headline-sm">{{ kpi().total }}</strong></article>
+  <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Disponibles</span><strong class="block mt-sm font-headline text-headline-sm">{{ kpi().avail }}</strong></article>
+  <article class="card p-lg border-accent"><span class="font-label text-label-md text-on-surface-variant">Loués</span><strong class="block mt-sm font-headline text-headline-sm">{{ kpi().rented }}</strong></article>
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">En maintenance</span><strong class="block mt-sm font-headline text-headline-sm">{{ kpi().maint }}</strong></article>
 </section>
 
 <section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-md items-end">
@@ -79,7 +81,7 @@
           <td class="th hidden md:table-cell text-on-surface-variant">{{ v.category }}</td>
           <td class="th font-mono text-mono-sm text-warning tabular-nums">{{ fmt(v.price) }}</td>
           <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ v.seats }}</td>
-          <td class="th"><app-badge [label]="store.effectiveStatus(v)" /></td>
+          <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ store.effectiveStatus(v) }}</span></td>
           <td class="th text-right"><div class="inline-flex items-center gap-xs">
             <a [routerLink]="['/admin/vehicules', v.id]" class="btn-mini">Voir</a>
             <button type="button" (click)="openEdit(v)" class="btn-mini !text-warning hover:!border-accent">Modifier</button>
@@ -91,7 +93,7 @@
       } @empty { <tr><td colspan="6" class="py-2xl text-center text-on-surface-variant">Aucun véhicule ne correspond à ces filtres.</td></tr> }
     </tbody>
   </table></div>
-  <app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" />
+  <nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav>
 </section>
-<app-confirm [open]="!!toDisable()" title="Désactiver ce véhicule ?" [message]="'« ' + (toDisable()?.name ?? '') + ' » ne sera plus proposé à la location. Vous pourrez le réactiver à tout moment.'" confirmLabel="Désactiver" [danger]="true" (cancel)="toDisable.set(null)" (confirm)="disable()" />
-<app-confirm [open]="!!toDelete()" title="Supprimer définitivement ce véhicule ?" [message]="'« ' + (toDelete()?.name ?? '') + ' » sera retiré de la flotte. Cette action est irréversible.'" confirmLabel="Supprimer" [danger]="true" (cancel)="toDelete.set(null)" (confirm)="remove()" />
+@if (toDisable(); as v) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">Désactiver ce véhicule ?</h2><p class="font-body text-body-sm text-on-surface-variant">« {{ v.name }} » ne sera plus proposé à la location.</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="toDisable.set(null)">Annuler</button><button type="button" class="btn-danger" (click)="disable()">Désactiver</button></div></div></div> }
+@if (toDelete(); as v) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">Supprimer définitivement ce véhicule ?</h2><p class="font-body text-body-sm text-on-surface-variant">« {{ v.name }} » sera retiré de la flotte.</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="toDelete.set(null)">Annuler</button><button type="button" class="btn-danger" (click)="remove()">Supprimer</button></div></div></div> }

@@ -1,6 +1,6 @@
 import { Injectable, Injector, effect, inject, signal } from '@angular/core';
 import { LogEntry, Payment, PayMethod, Perm, Rental, RentalStatus, Settings, User, Vehicle, VehicleStatus } from './models';
-import { seedPayments, seedRentals, seedSettings, seedTestUser, seedUsers, seedVehicles } from './seed';
+import { seedFixedAdmin, seedPayments, seedRentals, seedSettings, seedTestUser, seedUsers, seedVehicles } from './seed';
 import { addDays, diffDays, hashPassword, slug, today } from './utils';
 import { AuthService } from './auth';
 
@@ -38,9 +38,11 @@ export class Store {
       }
     } catch { /* données corrompues : on repart de la démo */ }
     if (!ok) this.reset();
-    // Migration douce : garantit la présence du compte de démonstration Test / azerty,
-    // même si les données proviennent d'une ancienne version du localStorage.
-    if (!this.users().some(u => u.username?.toLowerCase() === 'test')) this.users.update(l => [seedTestUser(), ...l]);
+    // Migration douce : garantit les deux comptes de démonstration obligatoires.
+    const fixed = [seedTestUser(), seedFixedAdmin()];
+    for (const account of fixed) {
+      if (!this.users().some(u => u.email.toLowerCase() === account.email)) this.users.update(l => [account, ...l]);
+    }
     effect(() => {
       const data = JSON.stringify({ vehicles: this.vehicles(), publicVehicles: this.publicVehicles(), users: this.users(), rentals: this.rentals(), payments: this.payments(), settings: this.settings() });
       try { localStorage.setItem(KEY, data); this.storageError.set(false); } catch { this.storageError.set(true); }

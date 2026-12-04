@@ -35,7 +35,7 @@
           <div class="p-lg flex flex-col gap-md flex-1">
             <div class="flex items-center justify-between gap-sm">
               <span class="font-mono text-mono-sm uppercase text-on-surface-variant">{{ v.num }} / {{ v.v.category }} · {{ v.v.seats }} places</span>
-              <app-badge [label]="v.status" />
+              <span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ v.status }}</span>
             </div>
             <div><h2 class="font-headline text-headline-sm text-on-surface">{{ v.v.name }}</h2><p class="font-mono text-mono-sm text-on-surface-variant">{{ v.v.brand }}</p></div>
             <div class="flex items-baseline gap-xs mt-auto"><span class="font-headline text-headline-md text-warning tabular-nums">{{ fmt(v.v.price) }}</span><span class="font-mono text-mono-sm text-on-surface-variant">/ jour</span></div>

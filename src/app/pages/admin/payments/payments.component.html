@@ -1,9 +1,11 @@
-<app-page-head title="Paiements" sub="Suivez les transactions et les revenus de l'entreprise.">
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Paiements</h1><p class="font-body text-body-md text-on-surface-variant">Suivez les transactions et les revenus de l'entreprise.</p></div>
   @if (auth.can('payments')) { <button class="btn-primary" (click)="openNew()"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>Enregistrer un paiement</button> }
-</app-page-head>
+</header>
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
-  <app-stat label="Revenus totaux" [value]="fmt(k().total)" tone="ok" /><app-stat label="Paiements reçus" [value]="k().count" />
-  <app-stat label="En attente" [value]="fmt(k().pending)" tone="warn" [accent]="true" /><app-stat label="Remboursements" [value]="fmt(k().refund)" tone="err" />
+  <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Revenus totaux</span><strong class="block mt-sm font-title text-title-lg">{{ fmt(k().total) }}</strong></article>
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Paiements reçus</span><strong class="block mt-sm font-headline text-headline-sm">{{ k().count }}</strong></article>
+  <article class="card p-lg border-accent"><span class="font-label text-label-md text-on-surface-variant">En attente</span><strong class="block mt-sm font-title text-title-lg">{{ fmt(k().pending) }}</strong></article>
+  <article class="card p-lg border-error"><span class="font-label text-label-md text-on-surface-variant">Remboursements</span><strong class="block mt-sm font-title text-title-lg">{{ fmt(k().refund) }}</strong></article>
 </section>
 <section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-4 gap-md items-end">
   <label class="flex flex-col gap-xs md:col-span-2"><span class="lbl">Référence, client ou location</span><input type="search" class="input" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
@@ -17,21 +19,21 @@
       @for (p of paged(); track p.id) {
         <tr class="hover:bg-surface-container-low"><td class="th font-mono text-mono-sm">{{ p.ref }}</td><td class="th">{{ store.userName(p.userId) }}</td><td class="th hidden md:table-cell font-mono text-mono-sm text-on-surface-variant">{{ ref(p.rentalId) }}</td>
           <td class="th font-mono text-mono-sm tabular-nums">{{ fmt(p.amount) }}</td><td class="th hidden lg:table-cell text-on-surface-variant">{{ p.method }}</td><td class="th hidden sm:table-cell tabular-nums text-on-surface-variant">{{ d(p.date) }}</td>
-          <td class="th"><app-badge [label]="p.status" /></td>
+          <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ p.status }}</span></td>
           <td class="th text-right">@if (auth.can('payments')) {
             @if (p.status === 'En attente') { <button class="btn-mini !text-warning" (click)="confirmP.set(p.id)">Confirmer</button> }
             @if (p.status === 'Confirmé') { <button class="btn-mini" (click)="refundP.set(p.id)">Rembourser</button> } }</td></tr>
       } @empty { <tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune transaction.</td></tr> }
     </tbody>
-  </table></div><app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" /></section>
+  </table></div><nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav></section>
 
-<app-modal [open]="!!confirmP()" title="Confirmer la réception" eyebrow="Paiement" (closed)="confirmP.set(null)">
+@if (confirmP()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="dialog" aria-modal="true" aria-label="Confirmer la réception"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><header><span class="eyebrow">Paiement</span><h2 class="h2">Confirmer la réception</h2></header>
   <p class="font-body text-body-sm text-on-surface-variant">Ne confirmez que si les fonds ont réellement été reçus.</p>
   <label class="flex flex-col gap-xs"><span class="lbl">Moyen de paiement</span><select class="input" [(ngModel)]="method">@for (m of methods; track m) { <option>{{ m }}</option> }</select></label>
   <div class="flex justify-end gap-sm"><button class="btn-secondary" (click)="confirmP.set(null)">Annuler</button><button class="btn-primary" (click)="doConfirm()">Paiement reçu</button></div>
 </app-modal>
-<app-confirm [open]="!!refundP()" title="Rembourser ce paiement ?" message="Le paiement passera au statut « Remboursé »." confirmLabel="Rembourser" [danger]="true" (cancel)="refundP.set(null)" (confirm)="doRefund()" />
-<app-modal [open]="newOpen()" title="Enregistrer un paiement" eyebrow="Paiement" (closed)="newOpen.set(false)">
+@if (refundP()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">Rembourser ce paiement ?</h2><p class="font-body text-body-sm text-on-surface-variant">Le paiement passera au statut « Remboursé ».</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="refundP.set(null)">Annuler</button><button type="button" class="btn-danger" (click)="doRefund()">Rembourser</button></div></div></div> }
+@if (newOpen()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="dialog" aria-modal="true" aria-label="Enregistrer un paiement"><div class="w-full max-w-lg bg-surface-container border border-outline rounded-xs p-lg md:p-xl flex flex-col gap-lg"><header><span class="eyebrow">Paiement</span><h2 class="h2">Enregistrer un paiement</h2></header>
   <form class="flex flex-col gap-md" (ngSubmit)="create()">
     <label class="flex flex-col gap-xs"><span class="lbl">Location</span><select class="input" name="r" [(ngModel)]="nf.rental"><option value="">Choisir…</option>@for (r of rentals(); track r.id) { <option [value]="r.id">{{ r.ref }} — {{ store.userName(r.userId) }}</option> }</select></label>
     <label class="flex flex-col gap-xs"><span class="lbl">Montant (Ar)</span><input class="input" type="number" min="1" name="a" [(ngModel)]="nf.amount"></label>

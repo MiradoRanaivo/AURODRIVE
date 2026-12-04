@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { fmtDate } from '../../../core/utils';
-import { PageHead, Toast } from '../../../shared/ui';
+import { Toast } from '../../../shared/ui';
 import { Base } from '../client-base';
 
 @Component({
   selector: 'app-client-profile',
-  imports: [FormsModule, PageHead],
+  imports: [FormsModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
 })

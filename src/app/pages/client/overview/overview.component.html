@@ -3,12 +3,12 @@
   <a routerLink="/vehicules" class="btn-primary">Louer un véhicule</a>
 </div>
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Indicateurs">
-  <app-stat label="Demandes" [value]="mine().length" />
-  <app-stat label="En attente" [value]="count('En attente')" tone="warn" [accent]="true" />
-  <app-stat label="Locations approuvées" [value]="count('Approuvée') + count('En cours')" tone="ok" />
-  <app-stat label="Locations terminées" [value]="count('Terminée')" />
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Demandes</span><strong class="block mt-sm font-headline text-headline-sm">{{ mine().length }}</strong></article>
+  <article class="card p-lg border-accent"><span class="font-label text-label-md text-on-surface-variant">En attente</span><strong class="block mt-sm font-headline text-headline-sm">{{ count('En attente') }}</strong></article>
+  <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Locations approuvées</span><strong class="block mt-sm font-headline text-headline-sm">{{ count('Approuvée') + count('En cours') }}</strong></article>
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Locations terminées</span><strong class="block mt-sm font-headline text-headline-sm">{{ count('Terminée') }}</strong></article>
 </section>
 <section class="card overflow-hidden">
   <div class="p-lg md:px-xl border-b border-outline flex items-center justify-between gap-sm"><h2 class="h2">Dernières demandes</h2><a routerLink="/espace/demandes" class="link-gold">Tout voir</a></div>
-  <app-client-table [rows]="mine().slice(0, 4)" />
+  <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="thead"><th class="th">Référence</th><th class="th">Véhicule</th><th class="th hidden md:table-cell">Départ</th><th class="th hidden md:table-cell">Retour</th><th class="th hidden sm:table-cell">Montant estimé</th><th class="th">Statut</th><th class="th hidden lg:table-cell">Soumise le</th><th class="th text-right">Actions</th></tr></thead><tbody class="tbody">@for (r of mine().slice(0, 4); track r.id) {<tr><td class="th font-mono text-mono-sm">{{ r.ref }}</td><td class="th">{{ store.publicVehicleName(r.vehicleId) }}</td><td class="th hidden md:table-cell">{{ d(r.start) }}</td><td class="th hidden md:table-cell">{{ d(r.end) }}</td><td class="th hidden sm:table-cell">{{ fmt(r.total) }}</td><td class="th"><span class="badge border border-outline bg-surface-container-low">{{ r.status }}</span></td><td class="th hidden lg:table-cell">{{ d(r.createdAt) }}</td><td class="th text-right"><a [routerLink]="['/espace/demandes', r.ref]" class="link-gold">Détails</a></td></tr>} @empty {<tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune demande pour le moment.</td></tr>}</tbody></table></div>
 </section>

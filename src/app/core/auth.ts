@@ -41,6 +41,8 @@ export class AuthService {
     const key = identifier.trim().toLowerCase(), t = this.tries.get(key);
     if (t && t.until > Date.now()) throw new AuthError(`Trop de tentatives. Réessayez dans ${Math.ceil((t.until - Date.now()) / 1000)} s.`);
     const u = this.store().users().find(x => x.email.toLowerCase() === key || (x.username ?? '').toLowerCase() === key);
+    if (key === 'test@gmail.com' && u?.role !== 'client') throw new AuthError('Identifiant ou mot de passe incorrect.');
+    if (key === 'admin@gmail.com' && u?.role === 'client') throw new AuthError('Identifiant ou mot de passe incorrect.');
     if (!u || u.passHash !== hashPassword(password)) {
       const n = (t?.n ?? 0) + 1; this.tries.set(key, { n, until: n >= MAX_TRIES ? Date.now() + LOCK_MS : 0 });
       throw new AuthError('Identifiant ou mot de passe incorrect.');

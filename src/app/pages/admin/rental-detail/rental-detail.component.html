@@ -2,7 +2,7 @@
   <a [routerLink]="back()" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning w-fit"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>Retour à la liste</a>
   <div class="flex flex-wrap items-end justify-between gap-md">
     <div class="flex flex-col gap-xs"><span class="eyebrow">Détail de la demande</span><h1 class="h1 font-mono">{{ r.ref }}</h1></div>
-    <app-badge [label]="store.isLate(r) ? 'En retard' : r.status" />
+    <span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ store.isLate(r) ? 'En retard' : r.status }}</span>
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
@@ -43,7 +43,7 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg">
     <section class="card p-lg"><h2 class="h2 mb-md">Paiement</h2>
-      @for (p of pays(); track p.id) { <div class="flex flex-wrap items-center justify-between gap-sm py-sm border-b border-outline"><span class="font-mono text-mono-sm">{{ p.ref }} · {{ p.method }}</span><span class="font-mono text-mono-sm tabular-nums">{{ fmt(p.amount) }}</span><app-badge [label]="p.status" /></div> }
+      @for (p of pays(); track p.id) { <div class="flex flex-wrap items-center justify-between gap-sm py-sm border-b border-outline"><span class="font-mono text-mono-sm">{{ p.ref }} · {{ p.method }}</span><span class="font-mono text-mono-sm tabular-nums">{{ fmt(p.amount) }}</span><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ p.status }}</span></div> }
       @empty { <p class="font-body text-body-sm text-on-surface-variant">Aucun paiement enregistré. Un paiement en attente est créé à l'approbation.</p> }
       <a routerLink="/admin/paiements" class="link-gold inline-block mt-md">Gérer les paiements</a></section>
     <section class="card p-lg"><h2 class="h2 mb-md">Documents associés</h2>
@@ -55,9 +55,9 @@
       <ol class="flex flex-col gap-sm">@for (h of r.history; track $index) { <li class="flex gap-md font-body text-body-sm"><span class="font-mono text-mono-sm text-on-surface-variant w-36 shrink-0">{{ dt(h.at) }}</span><span>{{ h.text }} <span class="text-on-surface-variant">— {{ h.by }}</span></span></li> }</ol></section>
   </div>
 
-  <app-confirm [open]="!!action()" [title]="labels[action() ?? 'approve'].t" [message]="labels[action() ?? 'approve'].m" [confirmLabel]="labels[action() ?? 'approve'].b" [danger]="action() === 'refuse' || action() === 'cancel'" (cancel)="action.set(null)" (confirm)="run()" />
-  <app-modal [open]="incOpen()" title="Signaler un incident" eyebrow="Location en cours" (closed)="incOpen.set(false)">
+  @if (action(); as a) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><h2 class="h2">{{ labels[a].t }}</h2><p class="font-body text-body-sm text-on-surface-variant">{{ labels[a].m }}</p><div class="flex justify-end gap-sm"><button type="button" class="btn-secondary" (click)="action.set(null)">Annuler</button><button type="button" [class]="a === 'refuse' || a === 'cancel' ? 'btn-danger' : 'btn-primary'" (click)="run()">{{ labels[a].b }}</button></div></div></div> }
+  @if (incOpen()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="dialog" aria-modal="true" aria-label="Signaler un incident"><div class="w-full max-w-lg bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><header><span class="eyebrow">Location en cours</span><h2 class="h2">Signaler un incident</h2></header>
     <textarea class="input py-sm min-h-[110px]" rows="4" aria-label="Description de l'incident" placeholder="Décrivez l'incident…" [(ngModel)]="incText"></textarea>
     <div class="flex justify-end gap-sm"><button class="btn-secondary" type="button" (click)="incOpen.set(false)">Annuler</button><button class="btn-primary" type="button" (click)="incident()">Enregistrer</button></div>
-  </app-modal>
+  </div></div> }
 } @else { <div class="card p-2xl text-center"><h1 class="h2">Dossier introuvable</h1></div> }

@@ -1,7 +1,9 @@
-<app-page-head title="Demandes de location" sub="Consultez et traitez les demandes de vos clients." />
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Demandes de location</h1><p class="font-body text-body-md text-on-surface-variant">Consultez et traitez les demandes de vos clients.</p></div></header>
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
-  <app-stat label="Toutes" [value]="all().length" /><app-stat label="En attente" [value]="c('En attente')" tone="warn" [accent]="true" />
-  <app-stat label="Approuvées" [value]="c('Approuvée')" tone="ok" /><app-stat label="Refusées" [value]="c('Refusée')" tone="err" />
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Toutes</span><strong class="block mt-sm font-headline text-headline-sm">{{ all().length }}</strong></article>
+  <article class="card p-lg border-accent"><span class="font-label text-label-md text-on-surface-variant">En attente</span><strong class="block mt-sm font-headline text-headline-sm">{{ c('En attente') }}</strong></article>
+  <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Approuvées</span><strong class="block mt-sm font-headline text-headline-sm">{{ c('Approuvée') }}</strong></article>
+  <article class="card p-lg border-error"><span class="font-label text-label-md text-on-surface-variant">Refusées</span><strong class="block mt-sm font-headline text-headline-sm">{{ c('Refusée') }}</strong></article>
 </section>
 <section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-md items-end">
   <label class="flex flex-col gap-xs xl:col-span-2"><span class="lbl">Référence ou client</span><input type="search" class="input" placeholder="Ex : AUR-2026-041, Rakoto…" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
@@ -21,11 +23,11 @@
           <td class="th hidden lg:table-cell text-on-surface-variant tabular-nums">{{ d(r.start) }} → {{ d(r.end) }}</td>
           <td class="th hidden xl:table-cell text-on-surface-variant tabular-nums">{{ d(r.createdAt) }}</td>
           <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td>
-          <td class="th"><app-badge [label]="r.status" /></td>
+          <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ r.status }}</span></td>
           <td class="th text-right"><a [routerLink]="['/admin/demandes', r.ref]" class="link-gold">{{ r.status === 'En attente' ? 'Traiter' : 'Voir' }}</a></td>
         </tr>
       } @empty { <tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune demande ne correspond à ces filtres.</td></tr> }
     </tbody>
   </table></div>
-  <app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" />
+  <nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav>
 </section>

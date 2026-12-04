@@ -1,7 +1,9 @@
-<app-page-head title="Clients" sub="Gérez les comptes et les relations clients." />
+<header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Clients</h1><p class="font-body text-body-md text-on-surface-variant">Gérez les comptes et les relations clients.</p></div></header>
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
-  <app-stat label="Total clients" [value]="all().length" /><app-stat label="Nouveaux (30 j)" [value]="fresh()" tone="ok" />
-  <app-stat label="Clients actifs" [value]="all().filter(c => c.active).length" /><app-stat label="Ayant déjà loué" [value]="renters()" />
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Total clients</span><strong class="block mt-sm font-headline text-headline-sm">{{ all().length }}</strong></article>
+  <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Nouveaux (30 j)</span><strong class="block mt-sm font-headline text-headline-sm">{{ fresh() }}</strong></article>
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Clients actifs</span><strong class="block mt-sm font-headline text-headline-sm">{{ all().filter(c => c.active).length }}</strong></article>
+  <article class="card p-lg"><span class="font-label text-label-md text-on-surface-variant">Ayant déjà loué</span><strong class="block mt-sm font-headline text-headline-sm">{{ renters() }}</strong></article>
 </section>
 <section class="card p-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-md items-end">
   <label class="flex flex-col gap-xs md:col-span-2"><span class="lbl">Rechercher</span><input type="search" class="input" placeholder="Nom, e-mail ou téléphone…" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(1)"></label>
@@ -16,9 +18,9 @@
           <td class="th"><div class="flex items-center gap-sm"><span class="w-8 h-8 rounded-xs bg-primary text-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0">{{ ini(c.firstName, c.lastName) }}</span><span class="text-on-surface">{{ c.firstName }} {{ c.lastName }}</span></div></td>
           <td class="th hidden md:table-cell text-on-surface-variant">{{ c.email }}</td><td class="th hidden lg:table-cell font-mono text-mono-sm">{{ c.phone }}</td>
           <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ n(c.id) }}</td><td class="th hidden xl:table-cell text-on-surface-variant tabular-nums">{{ d(c.createdAt) }}</td>
-          <td class="th"><app-badge [label]="c.active ? 'Actif' : 'Inactif'" /></td>
+          <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ c.active ? 'Actif' : 'Inactif' }}</span></td>
           <td class="th text-right"><a [routerLink]="['/admin/clients', c.id]" class="link-gold">Consulter</a></td>
         </tr>
       } @empty { <tr><td colspan="7" class="py-2xl text-center text-on-surface-variant">Aucun client.</td></tr> }
     </tbody>
-  </table></div><app-pager [total]="list().length" [page]="page()" [size]="8" (pageChange)="page.set($event)" /></section>
+  </table></div><nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav></section>

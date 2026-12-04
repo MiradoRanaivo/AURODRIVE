@@ -1,7 +1,1 @@
-<app-modal [open]="open()" [title]="title()" eyebrow="Confirmation" (closed)="cancel.emit()">
-  <p class="font-body text-body-md text-on-surface-variant">{{ message() }}</p>
-  <div class="flex justify-end gap-sm pt-md border-t border-outline">
-    <button type="button" class="btn-secondary" (click)="cancel.emit()">Annuler</button>
-    <button type="button" [class]="danger() ? 'btn-danger min-h-[44px]' : 'btn-primary'" (click)="confirm.emit()">{{ confirmLabel() }}</button>
-  </div>
-</app-modal>
+@if (open()) { <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-lg" role="alertdialog" aria-modal="true"><div class="w-full max-w-md bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-lg"><header><span class="eyebrow">Confirmation</span><h2 class="h2">{{ title() }}</h2></header><p class="font-body text-body-md text-on-surface-variant">{{ message() }}</p><div class="flex justify-end gap-sm pt-md border-t border-outline"><button type="button" class="btn-secondary" (click)="cancel.emit()">Annuler</button><button type="button" [class]="danger() ? 'btn-danger min-h-[44px]' : 'btn-primary'" (click)="confirm.emit()">{{ confirmLabel() }}</button></div></div></div> }

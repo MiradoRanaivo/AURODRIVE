@@ -3,10 +3,10 @@ import { PayMethod, Payment, Rental, RentalStatus, Settings, User, Vehicle } fro
 import { addDays, hashPassword, pad, parseISO, toISO, today } from './utils';
 
 /** Données de démonstration (clairement fictives). Les dates sont relatives à aujourd'hui pour rester cohérentes. */
-export const DEMO_ADMIN = { email: 'admin@aurodrive.mg', password: 'Admin#2026' };
-export const DEMO_CLIENT = { email: 'andry.rakoto@exemple.mg', password: 'Client#2026' };
-/** Compte demandé par le TP Angular : identifiant « Test », mot de passe « azerty ». */
-export const DEMO_TEST = { login: 'Test', password: 'azerty' };
+export const DEMO_ADMIN = { email: 'admin@gmail.com', password: 'azerty' };
+export const DEMO_CLIENT = { email: 'test@gmail.com', password: 'azerty' };
+/** Compte client de démonstration demandé pour l'application. */
+export const DEMO_TEST = { login: DEMO_CLIENT.email, password: DEMO_CLIENT.password };
 
 const U = 'https://images.unsplash.com/';
 const q = '?auto=format&fit=crop&w=1000&q=85';
@@ -64,9 +64,15 @@ const FIRST = ['Hanta', 'Tojo', 'Fara', 'Nirina', 'Rindra', 'Mamy', 'Voahangy', 
 const LAST = ['Razafy', 'Randria', 'Rakotoarison', 'Ravelo', 'Rasolofo', 'Andrianina', 'Rafanomezana'];
 
 export function seedTestUser(): User {
-  return { id: 'adm-test', firstName: 'Test', lastName: 'Utilisateur', email: 'test@aurodrive.mg', phone: '+261 34 00 000 00',
-    role: 'super_admin', username: DEMO_TEST.login, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
+  return { id: 'cli-test', firstName: 'Test', lastName: 'Utilisateur', email: DEMO_CLIENT.email, phone: '+261 34 00 000 00',
+    role: 'client', username: DEMO_TEST.login, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
     passHash: hashPassword(DEMO_TEST.password) };
+}
+
+export function seedFixedAdmin(): User {
+  return { id: 'adm-fixed', firstName: 'Admin', lastName: 'AURODRIVE', email: DEMO_ADMIN.email, phone: '+261 34 00 000 01',
+    role: 'super_admin', username: DEMO_ADMIN.email, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
+    passHash: hashPassword(DEMO_ADMIN.password) };
 }
 
 export function seedUsers(): User[] {
@@ -78,7 +84,8 @@ export function seedUsers(): User[] {
   const ap = hashPassword(DEMO_ADMIN.password);
   const users: User[] = [
     seedTestUser(),
-    mk('adm-1', 'Tiana', 'Randria', 'super_admin', 400, '+261 34 11 111 11', DEMO_ADMIN.email, ap),
+    seedFixedAdmin(),
+    mk('adm-1', 'Tiana', 'Randria', 'super_admin', 400, '+261 34 11 111 11', 'tiana@aurodrive.mg', ap),
     mk('adm-2', 'Voary', 'Rakotondrabe', 'gestionnaire', 300, '+261 34 22 222 22', 'voary@aurodrive.mg', ap),
     mk('adm-3', 'Faniry', 'Ramanana', 'agent', 120, '+261 34 33 333 33', 'faniry@aurodrive.mg', ap),
     mk('adm-4', 'Ony', 'Rasolonirina', 'comptable', 90, '+261 34 44 444 44', 'ony@aurodrive.mg', ap),

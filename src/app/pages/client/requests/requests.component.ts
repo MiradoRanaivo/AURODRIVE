@@ -1,13 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { PageHead, Pager } from '../../../shared/ui';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Base } from '../client-base';
-import { ClientTable } from '../client-table/client-table.component';
 
 @Component({
   selector: 'app-client-requests',
-  imports: [FormsModule, PageHead, ClientTable, Pager],
+  imports: [FormsModule, RouterLink],
   templateUrl: './requests.component.html',
   styleUrl: './requests.component.scss',
 })

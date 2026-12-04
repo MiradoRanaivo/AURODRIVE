@@ -11,7 +11,7 @@
           <td class="th hidden md:table-cell text-on-surface-variant tabular-nums">{{ d(r.start) }}</td>
           <td class="th hidden md:table-cell text-on-surface-variant tabular-nums">{{ d(r.end) }}</td>
           <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ fmt(r.total) }}</td>
-          <td class="th"><app-badge [label]="r.status" /></td>
+          <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ r.status }}</span></td>
           <td class="th hidden lg:table-cell text-on-surface-variant tabular-nums">{{ d(r.createdAt) }}</td>
           <td class="th text-right"><a [routerLink]="['/espace/demandes', r.ref]" class="link-gold">Détails</a></td>
         </tr>

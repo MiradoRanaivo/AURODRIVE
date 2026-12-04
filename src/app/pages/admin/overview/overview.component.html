@@ -19,12 +19,12 @@
 </div>
 
 <section aria-label="Indicateurs clés" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-md">
-  <app-stat label="Flotte totale" icon="directions_car" [value]="k().fleet" [sub]="k().available + ' disponible(s)'" tone="ok" />
-  <app-stat label="Locations actives" icon="calendar_today" [value]="k().active" sub="En circulation" />
-  <app-stat label="En attente" icon="pending_actions" [value]="k().pending" sub="À traiter" tone="warn" [accent]="true" />
-  <app-stat label="Clients" icon="group" [value]="k().clients" [sub]="'+' + k().newClients + ' sur la période'" tone="ok" />
-  <app-stat label="Revenus" icon="payments" [value]="fmt(k().revenue)" [small]="true" [sub]="delta()" [tone]="(k().revenueDelta ?? 0) >= 0 ? 'ok' : 'warn'" />
-  <app-stat label="Occupation" icon="donut_large" [value]="k().occupancy + ' %'" sub="Moyenne flotte" />
+  <article class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">Flotte totale</span><span class="material-symbols-outlined text-title-lg text-success">directions_car</span></div><strong class="font-headline text-headline-sm text-on-surface">{{ k().fleet }}</strong><span class="font-body text-body-sm text-on-surface-variant">{{ k().available }} disponible(s)</span></article>
+  <article class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">Locations actives</span><span class="material-symbols-outlined text-title-lg text-warning">calendar_today</span></div><strong class="font-headline text-headline-sm text-on-surface">{{ k().active }}</strong><span class="font-body text-body-sm text-on-surface-variant">En circulation</span></article>
+  <article class="bg-surface-container border border-accent rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">En attente</span><span class="material-symbols-outlined text-title-lg text-warning">pending_actions</span></div><strong class="font-headline text-headline-sm text-on-surface">{{ k().pending }}</strong><span class="font-body text-body-sm text-on-surface-variant">À traiter</span></article>
+  <article class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">Clients</span><span class="material-symbols-outlined text-title-lg text-success">group</span></div><strong class="font-headline text-headline-sm text-on-surface">{{ k().clients }}</strong><span class="font-body text-body-sm text-on-surface-variant">+{{ k().newClients }} sur la période</span></article>
+  <article class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">Revenus</span><span class="material-symbols-outlined text-title-lg text-success">payments</span></div><strong class="font-title text-title-lg text-on-surface">{{ fmt(k().revenue) }}</strong><span class="font-body text-body-sm text-on-surface-variant">{{ delta() }}</span></article>
+  <article class="bg-surface-container border border-outline rounded-xs p-lg flex flex-col gap-sm"><div class="flex items-start justify-between gap-sm"><span class="font-label text-label-md text-on-surface-variant">Occupation</span><span class="material-symbols-outlined text-title-lg text-warning">donut_large</span></div><strong class="font-headline text-headline-sm text-on-surface">{{ k().occupancy }} %</strong><span class="font-body text-body-sm text-on-surface-variant">Moyenne flotte</span></article>
 </section>
 
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
@@ -38,12 +38,12 @@
         }
       </div>
     </div>
-    <app-area-chart [data]="series()" label="Graphique d'évolution des revenus" />
+    <div class="w-full overflow-hidden"><svg viewBox="0 0 720 220" class="w-full h-56" role="img" aria-label="Graphique d'évolution des revenus"><line x1="0" y1="40" x2="720" y2="40" stroke="#E5E5E1" stroke-dasharray="4 4"/><line x1="0" y1="95" x2="720" y2="95" stroke="#E5E5E1" stroke-dasharray="4 4"/><line x1="0" y1="150" x2="720" y2="150" stroke="#E5E5E1" stroke-dasharray="4 4"/><line x1="0" y1="195" x2="720" y2="195" stroke="#E5E5E1"/><polygon [attr.points]="chartPoints().area" fill="#B58A45" fill-opacity="0.10"/><polyline [attr.points]="chartPoints().line" fill="none" stroke="#B58A45" stroke-width="2.5"/>@for (p of chartPoints().points; track $index; let last = $last) {<circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="last ? 5 : 4" [attr.fill]="last ? '#B58A45' : '#202329'"><title>{{ p.label }} : {{ fmt(p.value) }}</title></circle><text [attr.x]="last ? p.x - 20 : p.x" y="214" fill="#5A5F66" font-family="IBM Plex Mono" font-size="11">{{ p.label }}</text>}</svg></div>
   </div>
 
   <div class="lg:col-span-4 card p-lg md:p-xl flex flex-col justify-between gap-lg">
     <div><span class="eyebrow">Statuts</span><h2 class="h2">Répartition des locations</h2></div>
-    <div class="flex items-center justify-center"><app-donut [parts]="donut().parts" [total]="donut().total" label="Répartition des locations par statut" /></div>
+    <div class="flex items-center justify-center"><svg viewBox="0 0 160 160" class="w-40 h-40" role="img" aria-label="Répartition des locations par statut"><circle cx="80" cy="80" r="60" fill="none" stroke="#EFEFE9" stroke-width="18"/>@for (s of donutSegments(); track $index) {<circle cx="80" cy="80" r="60" fill="none" [attr.stroke]="s.color" stroke-width="18" [attr.stroke-dasharray]="s.len + ' 377'" [attr.stroke-dashoffset]="s.off" transform="rotate(-90 80 80)"/>}<text x="80" y="76" text-anchor="middle" fill="#202329" font-family="Manrope" font-weight="800" font-size="22">{{ donut().total }}</text><text x="80" y="96" text-anchor="middle" fill="#5A5F66" font-family="IBM Plex Mono" font-size="10">DOSSIERS</text></svg></div>
     <ul class="flex flex-col gap-xs font-body text-body-sm">
       @for (p of donut().parts; track p.label) {
         <li class="flex items-center justify-between"><span class="inline-flex items-center gap-xs"><span class="w-2.5 h-2.5 inline-block" [class]="p.cls"></span>{{ p.label }}</span><span class="font-mono tabular-nums">{{ p.n }}</span></li>
@@ -76,7 +76,7 @@
         <tbody class="tbody">
           @for (a of activity(); track $index) {
             <tr><td class="th text-on-surface">{{ a.label }}</td><td class="th text-on-surface-variant">{{ a.user }}</td><td class="th hidden sm:table-cell font-mono text-mono-sm">{{ a.ref }}</td>
-              <td class="th hidden md:table-cell text-on-surface-variant">{{ a.date }}</td><td class="th"><app-badge [label]="a.badge" /></td></tr>
+              <td class="th hidden md:table-cell text-on-surface-variant">{{ a.date }}</td><td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ a.badge }}</span></td></tr>
           }
         </tbody>
       </table>
