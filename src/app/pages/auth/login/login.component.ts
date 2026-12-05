@@ -2,6 +2,7 @@ import { Component, inject, input, isDevMode, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth';
+import { Toast } from '../../../shared/ui';
 import { AUTH_IMG } from '../../../core/images';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,7 +14,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   styleUrl: './login.component.scss',
 })
 export class Login {
-  private auth = inject(AuthService); private router = inject(Router);
+  private auth = inject(AuthService); private router = inject(Router); private toast = inject(Toast);
   retour = input<string>(); inscrit = input<string>(); mail = input<string>();
   img = AUTH_IMG.login;
   email = ''; pw = ''; remember = false;
@@ -27,7 +28,9 @@ export class Login {
       const u = this.auth.login(this.email, this.pw, this.remember);
       const back = this.retour();
       const safe = back && back.startsWith('/') && !back.startsWith('//') && (u.role === 'client' ? !back.startsWith('/admin') : back.startsWith('/admin'));
-      this.router.navigateByUrl(safe ? back! : u.role === 'client' ? '/espace' : '/admin');
+      const destination = safe ? back! : u.role === 'client' ? '/espace' : '/admin';
+      this.toast.ok('Vous êtes connecté.');
+      this.router.navigateByUrl(destination);
     } catch (e) { this.err.set((e as Error).message); }
   }
   sendReset() {

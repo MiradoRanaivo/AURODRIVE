@@ -10,6 +10,11 @@
         </nav>
         <div class="hidden md:flex items-center gap-sm">
           @if (auth.isLoggedIn()) {
+            @if (!auth.isAdmin()) {
+              <a routerLink="/espace/demandes" class="inline-flex items-center justify-center min-h-[40px] px-sm font-label text-label-md text-on-surface-variant hover:text-warning">Mes demandes</a>
+              <a routerLink="/espace/historique" class="inline-flex items-center justify-center min-h-[40px] px-sm font-label text-label-md text-on-surface-variant hover:text-warning">Historique</a>
+              <a routerLink="/espace/profil" class="inline-flex items-center justify-center min-h-[40px] px-sm font-label text-label-md text-on-surface-variant hover:text-warning">Mon profil</a>
+            }
             <a [routerLink]="auth.isAdmin() ? '/admin' : '/espace'" class="inline-flex items-center justify-center min-h-[40px] px-md bg-primary text-on-primary border border-primary rounded-xs font-label text-label-md uppercase tracking-wider hover:bg-accent hover:border-accent hover:text-on-accent transition-colors duration-state-change">{{ auth.isAdmin() ? 'Administration' : 'Mon espace' }}</a>
             <button type="button" (click)="logout()" class="inline-flex items-center justify-center min-h-[40px] px-md bg-surface-container text-on-surface border border-outline-strong rounded-xs font-label text-label-md uppercase tracking-wider hover:border-primary transition-colors duration-state-change">Déconnexion</button>
           } @else {
@@ -27,6 +32,11 @@
           @if (auth.isLoggedIn()) {
             <div class="grid grid-cols-2 gap-sm pt-sm">
               <a [routerLink]="auth.isAdmin() ? '/admin' : '/espace'" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] bg-primary text-on-primary rounded-xs font-label text-label-md uppercase">Mon espace</a>
+              @if (!auth.isAdmin()) {
+                <a routerLink="/espace/demandes" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Mes demandes</a>
+                <a routerLink="/espace/historique" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Historique</a>
+                <a routerLink="/espace/profil" (click)="open.set(false)" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Mon profil</a>
+              }
               <button type="button" (click)="logout()" class="inline-flex items-center justify-center min-h-[44px] border border-outline-strong rounded-xs font-label text-label-md uppercase text-on-surface">Déconnexion</button>
             </div>
           } @else {

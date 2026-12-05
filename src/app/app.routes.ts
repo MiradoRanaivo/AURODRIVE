@@ -19,13 +19,13 @@ export const routes: Routes = [
   { path: 'inscription', title: 'Inscription — AURODRIVE', canActivate: [guestGuard], loadComponent: () => import('./pages/auth/register/register.component').then(m => m.Register) },
   { path: 'reinitialiser/:token', title: 'Nouveau mot de passe — AURODRIVE', loadComponent: () => import('./pages/auth/reset/reset.component').then(m => m.Reset) },
 
-  // Espace client
-  { path: 'espace', component: Shell, canActivate: [clientGuard], data: { mode: 'client' }, children: [
-    { path: '', title: 'Mon espace — AURODRIVE', data: { title: "Vue d'ensemble", group: 'Mon espace' }, loadComponent: () => import('./pages/client/overview/overview.component').then(m => m.ClientOverview) },
-    { path: 'demandes', title: 'Mes demandes — AURODRIVE', data: { title: 'Mes demandes', group: 'Mon espace' }, loadComponent: () => import('./pages/client/requests/requests.component').then(m => m.ClientRequests) },
-    { path: 'demandes/:ref', title: 'Détail de la demande — AURODRIVE', data: { title: 'Détail de la demande', group: 'Mon espace' }, loadComponent: () => import('./pages/client/request-detail/request-detail.component').then(m => m.ClientRequestDetail) },
-    { path: 'historique', title: 'Historique — AURODRIVE', data: { title: 'Historique', group: 'Mon espace', history: true }, loadComponent: () => import('./pages/client/requests/requests.component').then(m => m.ClientRequests) },
-    { path: 'profil', title: 'Mon profil — AURODRIVE', data: { title: 'Mon profil', group: 'Mon espace' }, loadComponent: () => import('./pages/client/profile/profile.component').then(m => m.ClientProfile) },
+  // Espace client : le catalogue conserve la présentation du site public.
+  { path: 'espace', component: PublicLayout, canActivate: [clientGuard], children: [
+    { path: '', pathMatch: 'full', title: 'Catalogue — AURODRIVE', loadComponent: () => import('./pages/public/catalogue/catalogue.component').then(m => m.Catalogue) },
+    { path: 'demandes', title: 'Mes demandes — AURODRIVE', loadComponent: () => import('./pages/client/requests/requests.component').then(m => m.ClientRequests) },
+    { path: 'demandes/:ref', title: 'Détail de la demande — AURODRIVE', loadComponent: () => import('./pages/client/request-detail/request-detail.component').then(m => m.ClientRequestDetail) },
+    { path: 'historique', title: 'Historique — AURODRIVE', data: { history: true }, loadComponent: () => import('./pages/client/requests/requests.component').then(m => m.ClientRequests) },
+    { path: 'profil', title: 'Mon profil — AURODRIVE', loadComponent: () => import('./pages/client/profile/profile.component').then(m => m.ClientProfile) },
   ] },
 
   // Administration

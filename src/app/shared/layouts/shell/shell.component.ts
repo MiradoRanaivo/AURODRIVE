@@ -30,11 +30,10 @@ const ADMIN_NAV: NavGroup[] = [
 
 const CLIENT_NAV: NavGroup[] = [
   { title: 'Mon espace', items: [
-    { label: "Vue d'ensemble", icon: 'dashboard', link: '/espace', exact: true },
+    { label: 'Catalogue', icon: 'directions_car', link: '/espace', exact: true },
     { label: 'Mes demandes', icon: 'assignment', link: '/espace/demandes' },
     { label: 'Historique', icon: 'history', link: '/espace/historique' },
     { label: 'Mon profil', icon: 'person', link: '/espace/profil' }] },
-  { title: 'Catalogue', items: [{ label: 'Nos véhicules', icon: 'directions_car', link: '/vehicules' }] },
 ];
 
 @Component({

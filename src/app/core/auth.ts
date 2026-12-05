@@ -57,15 +57,6 @@ export class AuthService {
     return u;
   }
 
-  register(d: { firstName: string; lastName: string; email: string; phone: string; password: string }): User {
-    const email = d.email.trim().toLowerCase();
-    if (this.store().users().some(u => u.email.toLowerCase() === email)) throw new AuthError('Un compte existe déjà avec cette adresse e-mail.');
-    const u: User = { id: 'cli-' + Date.now(), firstName: d.firstName.trim(), lastName: d.lastName.trim(), email, phone: d.phone.trim(), role: 'client',
-      active: true, createdAt: new Date().toISOString(), passHash: hashPassword(d.password) };
-    this.store().users.update(l => [...l, u]);
-    return u;
-  }
-
   logout() { localStorage.removeItem(SESSION); sessionStorage.removeItem(SESSION); this.uid.set(null); }
 
   /** Démo : génère un jeton local (en production, le lien est envoyé par e-mail par le backend). */

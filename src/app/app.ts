@@ -10,8 +10,8 @@ import { Liste } from './pages/public/liste/liste.component';
 import { Services } from './pages/public/services/services.component';
 import { Toasts } from './shared/ui';
 
-/** Pages qui gèrent leur propre en-tête (back-office, espace client, authentification). */
-const OWN_HEADER = ['/admin', '/espace', '/connexion', '/inscription', '/reinitialiser'];
+/** Pages qui gèrent leur propre en-tête (back-office et authentification). */
+const OWN_HEADER = ['/admin', '/connexion', '/inscription', '/reinitialiser'];
 
 /**
  * Racine de l'application : header du site vitrine, route active, sections des menus
@@ -50,7 +50,7 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  /** Le header (et le footer) public reste visible sur toutes les pages sauf le back-office et l'authentification. */
+  /** Le header (et le footer) public reste visible sur le catalogue client comme sur le site vitrine. */
   showHeader = computed(() => !OWN_HEADER.some(p => this.url().startsWith(p)));
 
   /** Les sections des menus sont affichées sur la page d'accueil. */

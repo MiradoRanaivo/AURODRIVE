@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { fmtDate } from '../../../core/utils';
 import { Base } from '../client-base';
 
 @Component({
@@ -10,7 +11,7 @@ import { Base } from '../client-base';
   styleUrl: './requests.component.scss',
 })
 export class ClientRequests extends Base {
-  history = inject(ActivatedRoute).snapshot.data['history'] === true; q = signal(''); st = signal(''); page = signal(1);
+  history = inject(ActivatedRoute).snapshot.data['history'] === true; q = signal(''); st = signal(''); page = signal(1); d = fmtDate;
   get statuses() { return this.history ? ['Terminée', 'Annulée', 'Refusée'] : ['En attente', 'Approuvée', 'En cours', 'Terminée', 'Refusée', 'Annulée']; }
   list = computed(() => {
     const q = this.q().toLowerCase();
