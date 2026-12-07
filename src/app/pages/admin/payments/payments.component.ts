@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../../core/auth';
 import { PayMethod } from '../../../core/models';
 import { Store } from '../../../core/store';
 import { fmtAr, fmtDate } from '../../../core/utils';
@@ -15,7 +14,7 @@ const METHODS: PayMethod[] = ['Espèces', 'Virement bancaire', 'Mobile Money', '
   styleUrl: './payments.component.scss',
 })
 export class AdminPayments {
-  store = inject(Store); auth = inject(AuthService); private toast = inject(Toast); fmt = fmtAr; d = fmtDate; methods = METHODS;
+  store = inject(Store); private toast = inject(Toast); fmt = fmtAr; d = fmtDate; methods = METHODS;
   q = signal(''); mt = signal(''); st = signal(''); page = signal(1); confirmP = signal<string | null>(null); refundP = signal<string | null>(null); newOpen = signal(false);
   method: PayMethod = 'Mobile Money'; nf = { rental: '', amount: 0, method: 'Mobile Money' as PayMethod, confirmed: false };
   ref = (id: string) => this.store.rentals().find(r => r.id === id)?.ref ?? '—';

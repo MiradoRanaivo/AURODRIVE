@@ -1,16 +1,5 @@
-export type Role = 'client' | 'super_admin' | 'gestionnaire' | 'agent' | 'comptable';
-export const ROLE_LABEL: Record<Role, string> = {
-  client: 'Client', super_admin: 'Super Admin', gestionnaire: 'Gestionnaire', agent: 'Agent', comptable: 'Comptable',
-};
-export type Perm = 'vehicles' | 'requests' | 'rentals' | 'clients' | 'payments' | 'reports' | 'admins' | 'settings';
-export const PERMS: { key: Perm; label: string }[] = [
-  { key: 'vehicles', label: 'Véhicules' }, { key: 'requests', label: 'Demandes' }, { key: 'rentals', label: 'Locations' },
-  { key: 'clients', label: 'Clients' }, { key: 'payments', label: 'Paiements' }, { key: 'reports', label: 'Rapports' },
-  { key: 'admins', label: 'Administrateurs' }, { key: 'settings', label: 'Paramètres' },
-];
-
 export interface User {
-  id: string; firstName: string; lastName: string; email: string; phone: string; role: Role;
+  id: string; firstName: string; lastName: string; email: string; phone: string;
   /** Identifiant de connexion facultatif (utilisé pour le compte de démonstration « Test »). */
   username?: string;
   active: boolean; createdAt: string; lastLogin?: string; passHash: string; adminNote?: string;
@@ -40,5 +29,4 @@ export interface Payment { id: string; ref: string; rentalId: string; userId: st
 export interface Settings {
   company: string; address: string; phone: string; email: string; currency: string; language: string;
   conditions: string; notifNewRequest: boolean; notifPayment: boolean; notifReturn: boolean;
-  rolePerms: Record<Exclude<Role, 'client'>, Perm[]>;
 }

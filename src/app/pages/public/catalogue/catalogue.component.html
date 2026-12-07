@@ -29,7 +29,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-lg">
       @for (v of list(); track v.v.id) {
         <article class="group card flex flex-col overflow-hidden hover:border-outline-strong transition-colors duration-card-hover">
-          <a [routerLink]="['/vehicules', v.v.id]" class="block aspect-[16/10] overflow-hidden bg-surface-variant" [attr.aria-label]="'Voir ' + v.v.name">
+          <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: v.v.id }" class="block aspect-[16/10] overflow-hidden bg-surface-variant" [attr.aria-label]="'Voir ' + v.v.name">
             <img [src]="v.v.gallery[0].src" [fallback]="v.v.fallback" [alt]="v.v.gallery[0].alt" loading="lazy" class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-105">
           </a>
           <div class="p-lg flex flex-col gap-md flex-1">
@@ -40,7 +40,7 @@
             <div><h2 class="font-headline text-headline-sm text-on-surface">{{ v.v.name }}</h2><p class="font-mono text-mono-sm text-on-surface-variant">{{ v.v.brand }}</p></div>
             <div class="flex items-baseline gap-xs mt-auto"><span class="font-headline text-headline-md text-warning tabular-nums">{{ fmt(v.v.price) }}</span><span class="font-mono text-mono-sm text-on-surface-variant">/ jour</span></div>
             <div class="grid grid-cols-2 gap-sm pt-md border-t border-outline">
-              <a [routerLink]="['/vehicules', v.v.id]" class="btn-secondary !px-md">Voir les détails</a>
+              <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: v.v.id }" class="btn-secondary !px-md">Voir le détail</a>
               <a [routerLink]="['/demande', v.v.id]" class="btn-primary !px-md">Réserver</a>
             </div>
           </div>

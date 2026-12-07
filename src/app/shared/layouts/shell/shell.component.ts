@@ -3,29 +3,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../core/auth';
-import { Perm, ROLE_LABEL } from '../../../core/models';
 import { Store } from '../../../core/store';
 import { fmtDate, initials } from '../../../core/utils';
 
-interface NavItem { label: string; icon: string; link: string; perm?: Perm; exact?: boolean }
+interface NavItem { label: string; icon: string; link: string; exact?: boolean }
 
 interface NavGroup { title: string; items: NavItem[] }
 
 const ADMIN_NAV: NavGroup[] = [
   { title: 'Principal', items: [
     { label: "Vue d'ensemble", icon: 'dashboard', link: '/admin', exact: true },
-    { label: 'Calendrier', icon: 'calendar_month', link: '/admin/calendrier', perm: 'rentals' }] },
+    { label: 'Calendrier', icon: 'calendar_month', link: '/admin/calendrier' }] },
   { title: 'Gestion', items: [
-    { label: 'Véhicules', icon: 'directions_car', link: '/admin/vehicules', perm: 'vehicles' },
-    { label: 'Demandes de location', icon: 'assignment', link: '/admin/demandes', perm: 'requests' },
-    { label: 'Locations', icon: 'key', link: '/admin/locations', perm: 'rentals' },
-    { label: 'Clients', icon: 'group', link: '/admin/clients', perm: 'clients' }] },
+    { label: 'Véhicules', icon: 'directions_car', link: '/admin/vehicules' },
+    { label: 'Demandes de location', icon: 'assignment', link: '/admin/demandes' },
+    { label: 'Locations', icon: 'key', link: '/admin/locations' },
+    { label: 'Clients', icon: 'group', link: '/admin/clients' }] },
   { title: 'Finances', items: [
-    { label: 'Paiements', icon: 'payments', link: '/admin/paiements', perm: 'payments' },
-    { label: 'Rapports', icon: 'bar_chart', link: '/admin/rapports', perm: 'reports' }] },
+    { label: 'Paiements', icon: 'payments', link: '/admin/paiements' },
+    { label: 'Rapports', icon: 'bar_chart', link: '/admin/rapports' }] },
   { title: 'Administration', items: [
-    { label: 'Administrateurs', icon: 'admin_panel_settings', link: '/admin/administrateurs', perm: 'admins' },
-    { label: 'Paramètres', icon: 'settings', link: '/admin/parametres', perm: 'settings' }] },
+    { label: 'Administrateurs', icon: 'admin_panel_settings', link: '/admin/administrateurs' },
+    { label: 'Paramètres', icon: 'settings', link: '/admin/parametres' }] },
 ];
 
 const CLIENT_NAV: NavGroup[] = [
@@ -48,13 +47,13 @@ export class Shell {
   admin = signal(this.route.snapshot.data['mode'] === 'admin');
   open = signal(false); notif = signal(false); menu = signal(false);
   title = signal(''); group = signal('Principal');
-  groups = computed(() => (this.admin() ? ADMIN_NAV : CLIENT_NAV).map(g => ({ ...g, items: g.items.filter(i => !i.perm || this.auth.can(i.perm)) })).filter(g => g.items.length));
+  groups = computed(() => this.admin() ? ADMIN_NAV : CLIENT_NAV);
   pending = computed(() => this.store.rentals().filter(r => r.status === 'En attente').length);
   latest = computed(() => this.store.rentals().filter(r => r.status === 'En attente').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4));
   ini = computed(() => { const u = this.auth.user(); return u ? initials(u.firstName, u.lastName) : ''; });
   fullName = computed(() => { const u = this.auth.user(); return u ? `${u.firstName} ${u.lastName}` : ''; });
   short = computed(() => { const u = this.auth.user(); return u ? `${u.firstName[0]}. ${u.lastName}` : ''; });
-  roleLabel = computed(() => { const r = this.auth.role(); return r ? ROLE_LABEL[r] : ''; });
+  accountType = computed(() => this.auth.isAdmin() ? 'Administrateur' : 'Client');
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef))).subscribe(() => this.update());
     this.update();

@@ -12,7 +12,7 @@
     </div>
   } @else {
     <div class="flex flex-col gap-xl max-w-5xl mx-auto">
-      <a [routerLink]="['/vehicules', v.id]" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning w-fit"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>Retour à la fiche</a>
+      <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: v.id }" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning w-fit"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>Retour à la fiche</a>
       <div class="flex flex-col gap-xs"><span class="eyebrow">Demande de location</span><h1 class="h1">Demander {{ v.name }}</h1></div>
 
       <ol class="grid grid-cols-5 gap-xs" aria-label="Étapes">

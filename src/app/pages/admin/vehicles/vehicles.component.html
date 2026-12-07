@@ -83,7 +83,7 @@
           <td class="th hidden sm:table-cell font-mono text-mono-sm tabular-nums">{{ v.seats }}</td>
           <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ store.effectiveStatus(v) }}</span></td>
           <td class="th text-right"><div class="inline-flex items-center gap-xs">
-            <a [routerLink]="['/admin/vehicules', v.id]" class="btn-mini">Voir</a>
+            <a [routerLink]="['/admin/vehicules', v.id]" class="btn-mini">Voir le détail</a>
             <button type="button" (click)="openEdit(v)" class="btn-mini !text-warning hover:!border-accent">Modifier</button>
             @if (v.status === 'Désactivé') { <button type="button" (click)="setStatus(v, 'Disponible')" class="btn-mini">Réactiver</button> }
             @else { <button type="button" (click)="toDisable.set(v)" class="btn-mini !text-error">Désactiver</button> }

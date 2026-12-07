@@ -1,6 +1,5 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Perm } from './models';
 import { AuthService } from './auth';
 
 export const clientGuard: CanActivateFn = (_r, state) => {
@@ -20,8 +19,4 @@ export const loggedGuard: CanActivateFn = (_r, state) => {
 export const guestGuard: CanActivateFn = () => {
   const a = inject(AuthService), r = inject(Router);
   return a.isLoggedIn() ? r.createUrlTree([a.isAdmin() ? '/admin' : '/espace']) : true;
-};
-export const permGuard = (p: Perm): CanActivateFn => () => {
-  const a = inject(AuthService), r = inject(Router);
-  return a.can(p) ? true : r.createUrlTree(['/admin/acces-refuse']);
 };

@@ -1,7 +1,8 @@
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
-import { Perm, Role, User } from './models';
+import { User } from './models';
 import { Store } from './store';
-import { hashPassword, pad } from './utils';
+import { hashPassword } from './utils';
+import { DEMO_ADMIN } from './seed';
 
 const SESSION = 'aurodrive.session', RESETS = 'aurodrive.resets', MAX_TRIES = 5, LOCK_MS = 60_000;
 
@@ -20,13 +21,7 @@ export class AuthService {
     return u && u.active ? u : null;
   });
   isLoggedIn = computed(() => !!this.user());
-  isAdmin = computed(() => { const u = this.user(); return !!u && u.role !== 'client'; });
-  role = computed<Role | null>(() => this.user()?.role ?? null);
-  perms = computed<Perm[]>(() => {
-    const u = this.user(); if (!u || u.role === 'client') return [];
-    return this.store().settings().rolePerms[u.role] ?? [];
-  });
-  can = (p: Perm) => this.perms().includes(p);
+  isAdmin = computed(() => this.user()?.email.toLowerCase() === DEMO_ADMIN.email);
 
   private readSession(): string | null {
     try {
@@ -41,9 +36,8 @@ export class AuthService {
     const key = identifier.trim().toLowerCase(), t = this.tries.get(key);
     if (t && t.until > Date.now()) throw new AuthError(`Trop de tentatives. Réessayez dans ${Math.ceil((t.until - Date.now()) / 1000)} s.`);
     const u = this.store().users().find(x => x.email.toLowerCase() === key || (x.username ?? '').toLowerCase() === key);
-    if (key === 'test@gmail.com' && u?.role !== 'client') throw new AuthError('Identifiant ou mot de passe incorrect.');
-    if (key === 'admin@gmail.com' && u?.role === 'client') throw new AuthError('Identifiant ou mot de passe incorrect.');
-    if (!u || u.passHash !== hashPassword(password)) {
+    const adminCredentialsValid = key === DEMO_ADMIN.email && password === DEMO_ADMIN.password;
+    if (!u || (key === DEMO_ADMIN.email ? !adminCredentialsValid : u.passHash !== hashPassword(password))) {
       const n = (t?.n ?? 0) + 1; this.tries.set(key, { n, until: n >= MAX_TRIES ? Date.now() + LOCK_MS : 0 });
       throw new AuthError('Identifiant ou mot de passe incorrect.');
     }
@@ -61,6 +55,7 @@ export class AuthService {
 
   /** Démo : génère un jeton local (en production, le lien est envoyé par e-mail par le backend). */
   requestReset(email: string): string | null {
+    if (email.trim().toLowerCase() === DEMO_ADMIN.email) return null;
     const u = this.store().users().find(x => x.email.toLowerCase() === email.trim().toLowerCase());
     if (!u) return null;
     const token = crypto.getRandomValues(new Uint32Array(4)).reduce((s, n) => s + n.toString(36), '');
@@ -76,4 +71,3 @@ export class AuthService {
     delete all[token]; localStorage.setItem(RESETS, JSON.stringify(all));
   }
 }
-void pad;

@@ -1,5 +1,5 @@
 <header class="page-head flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline"><div class="flex flex-col gap-xs"><h1 class="h1">Paiements</h1><p class="font-body text-body-md text-on-surface-variant">Suivez les transactions et les revenus de l'entreprise.</p></div>
-  @if (auth.can('payments')) { <button class="btn-primary" (click)="openNew()"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>Enregistrer un paiement</button> }
+  <button class="btn-primary" (click)="openNew()"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>Enregistrer un paiement</button>
 </header>
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-md">
   <article class="card p-lg border-success"><span class="font-label text-label-md text-on-surface-variant">Revenus totaux</span><strong class="block mt-sm font-title text-title-lg">{{ fmt(k().total) }}</strong></article>
@@ -20,9 +20,10 @@
         <tr class="hover:bg-surface-container-low"><td class="th font-mono text-mono-sm">{{ p.ref }}</td><td class="th">{{ store.userName(p.userId) }}</td><td class="th hidden md:table-cell font-mono text-mono-sm text-on-surface-variant">{{ ref(p.rentalId) }}</td>
           <td class="th font-mono text-mono-sm tabular-nums">{{ fmt(p.amount) }}</td><td class="th hidden lg:table-cell text-on-surface-variant">{{ p.method }}</td><td class="th hidden sm:table-cell tabular-nums text-on-surface-variant">{{ d(p.date) }}</td>
           <td class="th"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ p.status }}</span></td>
-          <td class="th text-right">@if (auth.can('payments')) {
+          <td class="th text-right">
             @if (p.status === 'En attente') { <button class="btn-mini !text-warning" (click)="confirmP.set(p.id)">Confirmer</button> }
-            @if (p.status === 'Confirmé') { <button class="btn-mini" (click)="refundP.set(p.id)">Rembourser</button> } }</td></tr>
+            @if (p.status === 'Confirmé') { <button class="btn-mini" (click)="refundP.set(p.id)">Rembourser</button> }
+          </td></tr>
       } @empty { <tr><td colspan="8" class="py-2xl text-center text-on-surface-variant">Aucune transaction.</td></tr> }
     </tbody>
   </table></div><nav class="flex items-center justify-between px-lg py-md border-t border-outline" aria-label="Pagination"><span class="font-mono text-mono-sm text-on-surface-variant">{{ list().length ? ((page() - 1) * 8 + 1) : 0 }}–{{ page() * 8 > list().length ? list().length : page() * 8 }} sur {{ list().length }}</span><div class="flex gap-xs"><button type="button" class="btn-mini" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Précédent</button><button type="button" class="btn-mini" [disabled]="page() * 8 >= list().length" (click)="page.set(page() + 1)">Suivant</button></div></nav></section>

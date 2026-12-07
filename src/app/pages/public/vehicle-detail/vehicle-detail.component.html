@@ -2,13 +2,22 @@
   <div class="flex flex-wrap items-center justify-between gap-md pb-lg mb-xl border-b border-outline">
     <a routerLink="/vehicules" class="inline-flex items-center gap-xs min-h-[44px] font-label text-label-lg text-on-surface hover:text-warning transition-colors duration-state-change">
       <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span><span>Retour au catalogue</span></a>
-    <label class="flex items-center gap-sm">
+    <div class="flex items-center gap-sm">
       <span class="font-mono text-mono-sm uppercase text-on-surface-variant">Autre véhicule :</span>
-      <select aria-label="Sélectionner un véhicule à afficher" (change)="go($any($event.target).value)"
-              class="min-h-[40px] px-md bg-surface-container text-on-surface border border-outline rounded-sm font-body text-body-sm focus:border-accent focus:ring-0 focus:outline-none">
-        @for (o of options(); track o.v.id) { <option [value]="o.v.id" [selected]="o.v.id === v.id">{{ o.num }} / {{ o.v.name }}</option> }
-      </select>
-    </label>
+      <details #vehicleMenu class="relative">
+        <summary class="min-h-[40px] px-md inline-flex items-center bg-surface-container text-on-surface border border-outline rounded-sm font-body text-body-sm cursor-pointer">
+          {{ num() }} / {{ v.name }}
+        </summary>
+        <nav aria-label="Sélectionner un véhicule à afficher" class="absolute right-0 top-full z-10 mt-xs min-w-56 max-h-60 overflow-y-auto bg-surface-container border border-outline rounded-sm shadow-lg">
+          @for (o of options(); track o.v.id) {
+            <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: o.v.id }" (click)="vehicleMenu.open = false"
+               [attr.aria-current]="o.v.id === v.id ? 'page' : null" class="block px-md py-sm font-body text-body-sm text-on-surface hover:bg-surface-container-low">
+              {{ o.num }} / {{ o.v.name }}
+            </a>
+          }
+        </nav>
+      </details>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
@@ -17,15 +26,6 @@
         <div class="relative bg-surface-container border border-outline rounded-xs overflow-hidden aspect-[16/9]">
           <img [src]="photo().src" [alt]="photo().alt" [fallback]="v.fallback" class="w-full h-full object-cover">
         </div>
-        @if (v.gallery.length > 1) {
-          <div class="grid grid-cols-4 gap-sm mt-sm">
-            @for (g of v.gallery; track $index; let i = $index) {
-              <button type="button" (click)="sel.set(i)" [attr.aria-label]="'Afficher la photo ' + (i + 1)" [attr.aria-current]="sel() === i"
-                      class="border rounded-xs overflow-hidden aspect-[16/9] bg-surface-container focus:outline-none focus:border-accent" [class]="sel() === i ? 'border-accent' : 'border-outline'">
-                <img [src]="g.src" [alt]="g.alt" class="w-full h-full object-cover"></button>
-            }
-          </div>
-        }
       </section>
 
       <section class="card p-lg md:p-xl">
@@ -52,7 +52,7 @@
             <span class="font-mono text-mono-sm uppercase text-on-surface-variant">{{ num() }} / {{ v.brand }} · {{ v.category }}</span>
             <span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ available() ? 'Disponible' : 'Sur demande' }}</span>
           </div>
-          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">{{ v.name }}</h1>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">VehicleDetail</h1>
           <p class="font-body text-body-md text-on-surface-variant">{{ v.brand }} · Modèle {{ v.model }}</p>
         </div>
         <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline pb-lg">

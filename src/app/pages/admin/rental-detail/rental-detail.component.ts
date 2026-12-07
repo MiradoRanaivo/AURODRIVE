@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth';
 import { Store } from '../../../core/store';
 import { fmtAr, fmtDate, fmtDateTime } from '../../../core/utils';
 import { Badge, Confirm, ImgFallback, Modal, Toast } from '../../../shared/ui';
@@ -13,8 +12,8 @@ import { Badge, Confirm, ImgFallback, Modal, Toast } from '../../../shared/ui';
   styleUrl: './rental-detail.component.scss',
 })
 export class AdminRentalDetail {
-  store = inject(Store); private auth = inject(AuthService); private toast = inject(Toast); private router = inject(Router);
-  fmt = fmtAr; d = fmtDate; dt = fmtDateTime; can = this.auth.can;
+  store = inject(Store); private toast = inject(Toast); private router = inject(Router);
+  fmt = fmtAr; d = fmtDate; dt = fmtDateTime;
   ref = input.required<string>();
   action = signal<'approve' | 'refuse' | 'start' | 'return' | 'cancel' | null>(null); incOpen = signal(false); noteText = ''; incText = '';
   labels = {

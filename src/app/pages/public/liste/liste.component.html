@@ -26,12 +26,12 @@
     <div class="grid">
       @for (item of items(); track item.v.id) {
         <article class="fleet-card">
-          <a [routerLink]="['/vehicules', item.v.id]" class="car-image" [attr.aria-label]="'Voir ' + item.v.name">
+          <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: item.v.id }" class="car-image" [attr.aria-label]="'Voir ' + item.v.name">
             <img [src]="item.v.gallery[0]?.src" [fallback]="item.v.fallback" [alt]="item.v.gallery[0]?.alt ?? item.v.name" loading="lazy">
           </a>
           <div class="card-body">
             <small>{{ item.num }} / {{ item.v.category }} · {{ item.v.seats }} places</small>
-            <h3><a [routerLink]="['/vehicules', item.v.id]">{{ item.v.name }}</a></h3>
+            <h3><a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: item.v.id }">{{ item.v.name }}</a></h3>
             <div class="row">
               <strong class="price">{{ fmt(item.v.price) }} <small>/ jour</small></strong>
               <a [routerLink]="['/demande', item.v.id]" class="btn" [attr.aria-label]="'Réserver ' + item.v.name">Réserver <span aria-hidden="true">→</span></a>

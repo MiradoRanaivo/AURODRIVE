@@ -4,14 +4,14 @@
     <div class="flex items-center gap-md"><span class="w-16 h-16 rounded-xs bg-primary text-on-primary font-headline text-headline-sm flex items-center justify-center">{{ ini(c.firstName, c.lastName) }}</span>
       <div class="flex flex-col gap-xs"><h1 class="h1">{{ c.firstName }} {{ c.lastName }}</h1><span class="font-mono text-mono-sm text-on-surface-variant">Inscrit le {{ d(c.createdAt) }}</span></div></div>
     <div class="flex flex-wrap gap-sm items-center"><span class="badge border border-outline bg-surface-container-low text-on-surface-variant">{{ c.active ? 'Actif' : 'Inactif' }}</span>
-      @if (auth.can('clients')) { <button class="btn-secondary" (click)="edit.set(true)">Modifier</button>
+      @if (auth.isAdmin()) { <button class="btn-secondary" (click)="edit.set(true)">Modifier</button>
         <button class="btn-danger" (click)="toggle.set(true)">{{ c.active ? 'Désactiver le compte' : 'Réactiver le compte' }}</button> }</div>
   </div>
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
     <section class="card p-lg flex flex-col gap-xs"><span class="eyebrow">Coordonnées</span><a [href]="'mailto:' + c.email" class="font-body text-body-md break-all">{{ c.email }}</a><a [href]="'tel:' + c.phone" class="font-mono text-mono-sm">{{ c.phone }}</a></section>
     <section class="card p-lg lg:col-span-2 flex flex-col gap-sm"><span class="eyebrow">Notes administratives</span>
-      <textarea class="input py-sm min-h-[88px]" rows="3" aria-label="Notes administratives" [(ngModel)]="note" [disabled]="!auth.can('clients')"></textarea>
-      @if (auth.can('clients')) { <div><button class="btn-secondary" (click)="saveNote()">Enregistrer la note</button></div> }</section>
+      <textarea class="input py-sm min-h-[88px]" rows="3" aria-label="Notes administratives" [(ngModel)]="note" [disabled]="!auth.isAdmin()"></textarea>
+      @if (auth.isAdmin()) { <div><button class="btn-secondary" (click)="saveNote()">Enregistrer la note</button></div> }</section>
   </div>
   <section class="card overflow-hidden"><div class="p-lg border-b border-outline"><h2 class="h2">Demandes et locations</h2></div><div class="overflow-x-auto">
     <table class="w-full text-left border-collapse"><thead><tr class="thead"><th class="th">Référence</th><th class="th">Véhicule</th><th class="th hidden sm:table-cell">Période</th><th class="th hidden sm:table-cell">Montant</th><th class="th">Statut</th></tr></thead>

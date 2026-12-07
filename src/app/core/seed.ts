@@ -65,39 +65,34 @@ const LAST = ['Razafy', 'Randria', 'Rakotoarison', 'Ravelo', 'Rasolofo', 'Andria
 
 export function seedTestUser(): User {
   return { id: 'cli-test', firstName: 'Test', lastName: 'Utilisateur', email: DEMO_CLIENT.email, phone: '+261 34 00 000 00',
-    role: 'client', username: DEMO_TEST.login, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
+    username: DEMO_TEST.login, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
     passHash: hashPassword(DEMO_TEST.password) };
 }
 
 export function seedFixedAdmin(): User {
   return { id: 'adm-fixed', firstName: 'Admin', lastName: 'AURODRIVE', email: DEMO_ADMIN.email, phone: '+261 34 00 000 01',
-    role: 'super_admin', username: DEMO_ADMIN.email, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
+    username: DEMO_ADMIN.email, active: true, createdAt: addDays(today(), -1) + 'T08:00:00',
     passHash: hashPassword(DEMO_ADMIN.password) };
 }
 
 export function seedUsers(): User[] {
   const pw = hashPassword(DEMO_CLIENT.password), now = today();
-  const mk = (id: string, first: string, last: string, role: User['role'], ago: number, phone: string, email?: string, pass = pw): User => ({
-    id, firstName: first, lastName: last, role, email: email ?? `${first}.${last}@exemple.mg`.toLowerCase(), phone, active: true,
-    createdAt: addDays(now, -ago) + 'T09:00:00', lastLogin: role === 'client' ? undefined : addDays(now, -Math.min(ago, 2)) + 'T08:30:00', passHash: pass,
+  const mk = (id: string, first: string, last: string, ago: number, phone: string, email?: string): User => ({
+    id, firstName: first, lastName: last, email: email ?? `${first}.${last}@exemple.mg`.toLowerCase(), phone, active: true,
+    createdAt: addDays(now, -ago) + 'T09:00:00', passHash: pw,
   });
-  const ap = hashPassword(DEMO_ADMIN.password);
   const users: User[] = [
     seedTestUser(),
     seedFixedAdmin(),
-    mk('adm-1', 'Tiana', 'Randria', 'super_admin', 400, '+261 34 11 111 11', 'tiana@aurodrive.mg', ap),
-    mk('adm-2', 'Voary', 'Rakotondrabe', 'gestionnaire', 300, '+261 34 22 222 22', 'voary@aurodrive.mg', ap),
-    mk('adm-3', 'Faniry', 'Ramanana', 'agent', 120, '+261 34 33 333 33', 'faniry@aurodrive.mg', ap),
-    mk('adm-4', 'Ony', 'Rasolonirina', 'comptable', 90, '+261 34 44 444 44', 'ony@aurodrive.mg', ap),
-    mk('cli-1', 'Andry', 'Rakoto', 'client', 200, '+261 34 12 345 67', DEMO_CLIENT.email),
-    mk('cli-2', 'Miora', 'Rasoa', 'client', 150, '+261 32 45 678 90'),
-    mk('cli-3', 'Hery', 'Rabe', 'client', 120, '+261 33 98 765 43'),
-    mk('cli-4', 'Lova', 'Andriana', 'client', 3, '+261 34 55 123 45'),
+    mk('cli-1', 'Andry', 'Rakoto', 200, '+261 34 12 345 67', DEMO_CLIENT.email),
+    mk('cli-2', 'Miora', 'Rasoa', 150, '+261 32 45 678 90'),
+    mk('cli-3', 'Hery', 'Rabe', 120, '+261 33 98 765 43'),
+    mk('cli-4', 'Lova', 'Andriana', 3, '+261 34 55 123 45'),
   ];
   for (let i = 0; i < 38; i++) {
     const ago = i < 4 ? [6, 11, 17, 23][i] : 40 + (i - 4) * 9;
     const f = FIRST[i % FIRST.length], l = LAST[(i * 3) % LAST.length];
-    users.push(mk(`cli-${i + 5}`, f, l, 'client', ago, `+261 3${2 + (i % 3)} ${pad(10 + i)} ${pad(100 + i * 7).slice(-3)} ${pad(20 + i)}`, `${f}.${l}${i}@exemple.mg`.toLowerCase()));
+    users.push(mk(`cli-${i + 5}`, f, l, ago, `+261 3${2 + (i % 3)} ${pad(10 + i)} ${pad(100 + i * 7).slice(-3)} ${pad(20 + i)}`, `${f}.${l}${i}@exemple.mg`.toLowerCase()));
   }
   return users;
 }
@@ -118,7 +113,7 @@ const ROWS: Row[] = [
 ];
 
 export function seedRentals(users: User[], vehicles: Vehicle[]): Rental[] {
-  const clients = users.filter(u => u.role === 'client'), now = today(), year = new Date().getFullYear();
+  const clients = users.filter(u => u.id.startsWith('cli-')), now = today(), year = new Date().getFullYear();
   return ROWS.map(([n, ci, vid, off, d, status, place], i): Rental => {
     const v = vehicles.find(x => x.id === vid)!, start = addDays(now, off), end = addDays(start, d);
     const created = status === 'En attente' ? addDays(now, -[0, 1, 3, 2][i]) : addDays(start, -6);
@@ -145,14 +140,8 @@ export function seedPayments(rentals: Rental[]): Payment[] {
   return out;
 }
 
-export const DEFAULT_PERMS: Settings['rolePerms'] = {
-  super_admin: ['vehicles', 'requests', 'rentals', 'clients', 'payments', 'reports', 'admins', 'settings'],
-  gestionnaire: ['vehicles', 'requests', 'rentals', 'clients', 'reports'],
-  agent: ['requests', 'rentals', 'clients'],
-  comptable: ['payments', 'reports'],
-};
 export const seedSettings = (): Settings => ({
   company: 'AURODRIVE', address: 'Antananarivo, Madagascar', phone: '+261 20 22 000 00', email: 'contact@aurodrive.mg', currency: 'MGA', language: 'fr',
   conditions: 'Âge minimum et ancienneté de permis selon le véhicule. Dépôt de garantie à la remise des clés. Restitution avec le niveau de carburant convenu.',
-  notifNewRequest: true, notifPayment: true, notifReturn: false, rolePerms: DEFAULT_PERMS,
+  notifNewRequest: true, notifPayment: true, notifReturn: false,
 });

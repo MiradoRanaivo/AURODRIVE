@@ -20,25 +20,19 @@
   <section class="card p-lg flex flex-col gap-md" aria-label="Actions">
     <div class="flex flex-wrap items-center gap-sm">
       @if (r.status === 'En attente') {
-        @if (can('requests')) {
-          <button type="button" class="btn-danger" (click)="ask('refuse')">Refuser</button>
-          <button type="button" class="btn-primary" (click)="ask('approve')">Approuver la demande</button>
-        }
+        <button type="button" class="btn-danger" (click)="ask('refuse')">Refuser</button>
+        <button type="button" class="btn-primary" (click)="ask('approve')">Approuver la demande</button>
       }
-      @if (can('rentals')) {
-        @if (r.status === 'Approuvée') { <button type="button" class="btn-primary" (click)="ask('start')">Enregistrer le départ</button> }
-        @if (r.status === 'En cours') { <button type="button" class="btn-primary" (click)="ask('return')">Confirmer le retour</button><button type="button" class="btn-secondary" (click)="incOpen.set(true)">Signaler un incident</button> }
-        @if (r.status === 'Approuvée' || r.status === 'En attente') { <button type="button" class="btn-secondary" (click)="ask('cancel')">Annuler</button> }
-      }
+      @if (r.status === 'Approuvée') { <button type="button" class="btn-primary" (click)="ask('start')">Enregistrer le départ</button> }
+      @if (r.status === 'En cours') { <button type="button" class="btn-primary" (click)="ask('return')">Confirmer le retour</button><button type="button" class="btn-secondary" (click)="incOpen.set(true)">Signaler un incident</button> }
+      @if (r.status === 'Approuvée' || r.status === 'En attente') { <button type="button" class="btn-secondary" (click)="ask('cancel')">Annuler</button> }
       <a [href]="'mailto:' + client()?.email + '?subject=' + r.ref" class="btn-secondary">Contacter le client</a>
       <button type="button" class="btn-secondary" (click)="contract()">Consulter le contrat</button>
     </div>
-    @if (can('requests')) {
-      <form class="flex flex-wrap items-end gap-sm pt-md border-t border-outline" (ngSubmit)="note()">
-        <label class="flex-1 min-w-[240px] flex flex-col gap-xs"><span class="lbl">Note interne</span><input class="input !min-h-[40px]" name="n" placeholder="Ajouter une observation interne…" [(ngModel)]="noteText"></label>
-        <button class="btn-secondary" type="submit">Ajouter la note</button>
-      </form>
-    }
+    <form class="flex flex-wrap items-end gap-sm pt-md border-t border-outline" (ngSubmit)="note()">
+      <label class="flex-1 min-w-[240px] flex flex-col gap-xs"><span class="lbl">Note interne</span><input class="input !min-h-[40px]" name="n" placeholder="Ajouter une observation interne…" [(ngModel)]="noteText"></label>
+      <button class="btn-secondary" type="submit">Ajouter la note</button>
+    </form>
   </section>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg">

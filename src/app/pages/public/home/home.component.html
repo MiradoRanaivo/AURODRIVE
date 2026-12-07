@@ -8,13 +8,13 @@
         <span>{{ h.name }}.</span><br>
         <span>{{ h.category }}, {{ h.seats }} places.</span><br>
         <span>{{ fmt(h.price) }} / jour.</span><br>
-        <a [routerLink]="['/vehicules', h.id]">Réserver <span aria-hidden="true">→</span></a>
+        <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: h.id }">Réserver <span aria-hidden="true">→</span></a>
       }
     </div>
 
     @if (hero(); as h) {
       <nav class="idx" aria-label="Véhicule vedette">
-        <a [routerLink]="['/vehicules', h.id]" [attr.aria-label]="'Voir ' + h.name" aria-current="true">01</a>
+        <a [routerLink]="['/vehicules/vehiculedetail']" [queryParams]="{ id: h.id }" [attr.aria-label]="'Voir ' + h.name" aria-current="true">01</a>
       </nav>
     }
 

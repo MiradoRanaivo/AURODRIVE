@@ -6,15 +6,18 @@
       <label class="flex flex-col gap-xs"><span class="lbl">Nom</span><input class="input" name="l" required [(ngModel)]="p.lastName"></label>
       <label class="flex flex-col gap-xs"><span class="lbl">Prénom</span><input class="input" name="f" required [(ngModel)]="p.firstName"></label>
     </div>
-    <label class="flex flex-col gap-xs"><span class="lbl">E-mail</span><input class="input" type="email" name="e" required [(ngModel)]="p.email"></label>
+    <label class="flex flex-col gap-xs"><span class="lbl">E-mail</span><input class="input" type="email" name="e" required [(ngModel)]="p.email" [readonly]="auth.isAdmin()"></label>
+    @if (auth.isAdmin()) { <p class="font-body text-body-sm text-on-surface-variant">L’identifiant administrateur est défini dans le code.</p> }
     <label class="flex flex-col gap-xs"><span class="lbl">Téléphone</span><input class="input" type="tel" name="t" required [(ngModel)]="p.phone"></label>
     <p class="font-mono text-mono-sm text-on-surface-variant">Compte créé le {{ d(auth.user()?.createdAt ?? '') }}</p>
     <div class="flex justify-end pt-md border-t border-outline"><button class="btn-primary" type="submit">Enregistrer</button></div>
   </form>
-  <form class="card p-lg md:p-xl flex flex-col gap-md" (ngSubmit)="pass()">
-    <h2 class="h2">Mot de passe</h2>
-    <label class="flex flex-col gap-xs"><span class="lbl">Mot de passe actuel</span><input class="input" type="password" name="c" autocomplete="current-password" [(ngModel)]="cur"></label>
-    <label class="flex flex-col gap-xs"><span class="lbl">Nouveau mot de passe</span><input class="input" type="password" name="n" autocomplete="new-password" placeholder="8 caractères min." [(ngModel)]="nw"></label>
-    <div class="flex justify-end pt-md border-t border-outline"><button class="btn-primary" type="submit">Modifier</button></div>
-  </form>
+  @if (!auth.isAdmin()) {
+    <form class="card p-lg md:p-xl flex flex-col gap-md" (ngSubmit)="pass()">
+      <h2 class="h2">Mot de passe</h2>
+      <label class="flex flex-col gap-xs"><span class="lbl">Mot de passe actuel</span><input class="input" type="password" name="c" autocomplete="current-password" [(ngModel)]="cur"></label>
+      <label class="flex flex-col gap-xs"><span class="lbl">Nouveau mot de passe</span><input class="input" type="password" name="n" autocomplete="new-password" placeholder="8 caractères min." [(ngModel)]="nw"></label>
+      <div class="flex justify-end pt-md border-t border-outline"><button class="btn-primary" type="submit">Modifier</button></div>
+    </form>
+  }
 </div>

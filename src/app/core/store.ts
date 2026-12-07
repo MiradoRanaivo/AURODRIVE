@@ -1,16 +1,25 @@
 import { Injectable, Injector, effect, inject, signal } from '@angular/core';
-import { LogEntry, Payment, PayMethod, Perm, Rental, RentalStatus, Settings, User, Vehicle, VehicleStatus } from './models';
-import { seedFixedAdmin, seedPayments, seedRentals, seedSettings, seedTestUser, seedUsers, seedVehicles } from './seed';
+import { LogEntry, Payment, PayMethod, Rental, RentalStatus, Settings, User, Vehicle, VehicleStatus } from './models';
+import { DEMO_ADMIN, DEMO_CLIENT, seedFixedAdmin, seedSettings, seedTestUser, seedVehicles } from './seed';
 import { addDays, diffDays, hashPassword, slug, today } from './utils';
 import { AuthService } from './auth';
 
 const KEY = 'aurodrive.db.v1';
+const PAYMENT_HISTORY_CLEANUP_VERSION = 1;
+const RENTAL_HISTORY_CLEANUP_VERSION = 1;
 export class ApiError extends Error {}
 const ACTIVE: RentalStatus[] = ['Approuvée', 'En cours'];
 
+function retainFixedAccounts(users: User[]): User[] {
+  const testClient = users.find(u => u.email.trim().toLowerCase() === DEMO_CLIENT.email) ?? seedTestUser();
+  const previousAdmin = users.find(u => u.email.trim().toLowerCase() === DEMO_ADMIN.email);
+  const admin = { ...seedFixedAdmin(), lastLogin: previousAdmin?.lastLogin };
+  return [testClient, admin];
+}
+
 /**
  * Couche de données de démonstration (localStorage).
- * Toutes les règles métier (prix, conflits de dates, permissions) sont centralisées ici afin d'être
+ *  Toutes les règles métier (prix, conflits de dates, accès) sont centralisées ici afin d'être
  * remplacées telle quelle par des appels HTTP vers le vrai backend : ces contrôles DOIVENT être refaits côté serveur.
  */
 @Injectable({ providedIn: 'root' })
@@ -34,38 +43,42 @@ export class Store {
         const d = JSON.parse(raw);
         this.vehicles.set(d.vehicles);
         this.publicVehicles.set(d.publicVehicles ?? structuredClone(d.vehicles));
-        this.users.set(d.users); this.rentals.set(d.rentals); this.payments.set(d.payments); this.settings.set(d.settings); ok = true;
+        this.users.set((d.users as Array<User & { role?: string }>).map(({ role: _role, ...user }) => user));
+        const rentalHistoryCleaned = d.rentalHistoryCleanupVersion === RENTAL_HISTORY_CLEANUP_VERSION;
+        this.rentals.set(rentalHistoryCleaned ? d.rentals ?? [] : []);
+        const paymentHistoryCleaned = d.paymentHistoryCleanupVersion === PAYMENT_HISTORY_CLEANUP_VERSION;
+        this.payments.set(rentalHistoryCleaned && paymentHistoryCleaned ? d.payments ?? [] : []);
+        const { rolePerms: _rolePerms, ...settings } = d.settings;
+        this.settings.set(settings);
+        ok = true;
       }
     } catch { /* données corrompues : on repart de la démo */ }
     if (!ok) this.reset();
-    // Migration douce : garantit les deux comptes de démonstration obligatoires.
-    const fixed = [seedTestUser(), seedFixedAdmin()];
-    for (const account of fixed) {
-      if (!this.users().some(u => u.email.toLowerCase() === account.email)) this.users.update(l => [account, ...l]);
-    }
+    this.users.update(retainFixedAccounts);
     effect(() => {
-      const data = JSON.stringify({ vehicles: this.vehicles(), publicVehicles: this.publicVehicles(), users: this.users(), rentals: this.rentals(), payments: this.payments(), settings: this.settings() });
+      const data = JSON.stringify({ vehicles: this.vehicles(), publicVehicles: this.publicVehicles(), users: this.users(), rentals: this.rentals(), payments: this.payments(), settings: this.settings(), paymentHistoryCleanupVersion: PAYMENT_HISTORY_CLEANUP_VERSION, rentalHistoryCleanupVersion: RENTAL_HISTORY_CLEANUP_VERSION });
       try { localStorage.setItem(KEY, data); this.storageError.set(false); } catch { this.storageError.set(true); }
     });
   }
 
   reset() {
-    const v = seedVehicles(), u = seedUsers(), r = seedRentals(u, v);
+    const v = seedVehicles();
     this.vehicles.set(v);
     this.publicVehicles.set(structuredClone(v));
-    this.users.set(u); this.rentals.set(r); this.payments.set(seedPayments(r)); this.settings.set(seedSettings());
+    this.users.set(retainFixedAccounts([seedTestUser(), seedFixedAdmin()]));
+    this.rentals.set([]); this.payments.set([]); this.settings.set(seedSettings());
   }
 
   private get auth() { return this.injector.get(AuthService); }
-  private need(p: Perm) { if (!this.auth.can(p)) throw new ApiError('Action non autorisée pour votre rôle.'); }
+  private need() { if (!this.auth.isAdmin()) throw new ApiError('Action réservée à l’administrateur.'); }
   private actorName() { const u = this.auth.user(); return u ? `${u.firstName} ${u.lastName}` : 'Système'; }
 
   // ---------- lectures ----------
   vehicle = (id: string) => this.vehicles().find(v => v.id === id);
   publicVehicle = (id: string) => this.publicVehicles().find(v => v.id === id);
   user = (id: string) => this.users().find(u => u.id === id);
-  clients = () => this.users().filter(u => u.role === 'client');
-  admins = () => this.users().filter(u => u.role !== 'client');
+  clients = () => this.users().filter(u => u.email.toLowerCase() !== DEMO_ADMIN.email);
+  admins = () => this.users().filter(u => u.email.toLowerCase() === DEMO_ADMIN.email);
   rentalByRef = (ref: string) => this.rentals().find(r => r.ref === ref);
   userName = (id: string) => { const u = this.user(id); return u ? `${u.firstName} ${u.lastName}` : '—'; };
   vehicleName = (id: string) => this.vehicle(id)?.name ?? '—';
@@ -98,7 +111,7 @@ export class Store {
 
   submitRequest(i: { vehicleId: string; start: string; end: string; pickup: string; dropoff: string; extra?: string; phone?: string }): Rental {
     const user = this.auth.user();
-    if (!user || user.role !== 'client') throw new ApiError('Connectez-vous avec un compte client pour envoyer une demande.');
+    if (!user || this.auth.isAdmin()) throw new ApiError('Connectez-vous avec un compte client pour envoyer une demande.');
     const v = this.publicVehicle(i.vehicleId);
     if (!v || v.status === 'Désactivé') throw new ApiError("Ce véhicule n'est pas disponible à la location.");
     if (!i.start || !i.end) throw new ApiError('Renseignez les dates de départ et de retour.');
@@ -120,7 +133,7 @@ export class Store {
   }
 
   decide(id: string, decision: 'Approuvée' | 'Refusée', note?: string) {
-    this.need('requests');
+    this.need();
     const r = this.rentals().find(x => x.id === id);
     if (!r) throw new ApiError('Demande introuvable.');
     if (r.status !== 'En attente') throw new ApiError('Cette demande a déjà été traitée.');
@@ -132,13 +145,13 @@ export class Store {
     if (decision === 'Approuvée' && !this.paymentsOf(id).length) this.addPayment(r, r.total, 'Virement bancaire', 'En attente', true);
   }
   startRental(id: string) {
-    this.need('rentals');
+    this.need();
     const r = this.rentals().find(x => x.id === id);
     if (!r || r.status !== 'Approuvée') throw new ApiError("Seule une location approuvée peut démarrer.");
     this.patchRental(id, x => this.log({ ...x, status: 'En cours' }, 'Départ enregistré'));
   }
   returnRental(id: string) {
-    this.need('rentals');
+    this.need();
     const r = this.rentals().find(x => x.id === id);
     if (!r || r.status !== 'En cours') throw new ApiError('Seule une location en cours peut être clôturée.');
     this.patchRental(id, x => this.log({ ...x, status: 'Terminée' }, 'Retour confirmé'));
@@ -146,18 +159,18 @@ export class Store {
   cancelRental(id: string, byClient = false) {
     const r = this.rentals().find(x => x.id === id);
     if (!r) throw new ApiError('Demande introuvable.');
-    if (byClient) { if (this.auth.user()?.id !== r.userId) throw new ApiError('Action non autorisée.'); } else this.need('rentals');
+    if (byClient) { if (this.auth.user()?.id !== r.userId) throw new ApiError('Action non autorisée.'); } else this.need();
     if (r.status !== 'En attente' && r.status !== 'Approuvée') throw new ApiError("Cette location ne peut plus être annulée.");
     this.patchRental(id, x => this.log({ ...x, status: 'Annulée' }, 'Demande annulée'));
     this.payments.update(l => l.map(p => (p.rentalId === id && p.status === 'Confirmé' ? { ...p, status: 'Remboursé' } : p)));
   }
   addNote(id: string, text: string) {
-    this.need('requests');
+    this.need();
     if (!text.trim()) throw new ApiError('La note est vide.');
     this.patchRental(id, x => ({ ...x, notes: [...x.notes, { at: new Date().toISOString(), by: this.actorName(), text: text.trim() }] }));
   }
   reportIncident(id: string, text: string) {
-    this.need('rentals');
+    this.need();
     if (!text.trim()) throw new ApiError("Décrivez l'incident.");
     this.patchRental(id, x => this.log({ ...x, incidents: [...x.incidents, { at: new Date().toISOString(), by: this.actorName(), text: text.trim() }] }, 'Incident signalé'));
   }
@@ -169,15 +182,15 @@ export class Store {
     void system;
   }
   confirmPayment(id: string, method?: PayMethod) {
-    this.need('payments');
+    this.need();
     this.payments.update(l => l.map(p => (p.id === id && p.status === 'En attente' ? { ...p, status: 'Confirmé', date: today(), method: method ?? p.method } : p)));
   }
   refundPayment(id: string) {
-    this.need('payments');
+    this.need();
     this.payments.update(l => l.map(p => (p.id === id && p.status === 'Confirmé' ? { ...p, status: 'Remboursé' } : p)));
   }
   recordPayment(rentalId: string, amount: number, method: PayMethod, confirmed: boolean) {
-    this.need('payments');
+    this.need();
     const r = this.rentals().find(x => x.id === rentalId);
     if (!r) throw new ApiError('Location introuvable.');
     if (!(amount > 0)) throw new ApiError('Montant invalide.');
@@ -186,7 +199,7 @@ export class Store {
 
   // ---------- véhicules ----------
   saveVehicle(v: Vehicle, isNew: boolean): Vehicle {
-    this.need('vehicles');
+    this.need();
     if (!v.brand.trim() || !v.model.trim()) throw new ApiError('Marque et modèle sont obligatoires.');
     if (!(v.price > 0)) throw new ApiError('Le prix par jour doit être supérieur à 0.');
     if (isNew) {
@@ -199,12 +212,12 @@ export class Store {
     this.vehicles.update(l => l.map(x => (x.id === v.id ? nv : x))); return nv;
   }
   setVehicleStatus(id: string, status: VehicleStatus) {
-    this.need('vehicles');
+    this.need();
     this.vehicles.update(l => l.map(v => (v.id === id ? { ...v, status } : v)));
   }
   /** Suppression définitive d'un produit (CRUD admin, sans base de données). */
   deleteVehicle(id: string) {
-    this.need('vehicles');
+    this.need();
     if (!this.vehicle(id)) throw new ApiError('Véhicule introuvable.');
     this.vehicles.update(l => l.filter(v => v.id !== id));
   }
@@ -212,13 +225,16 @@ export class Store {
   // ---------- utilisateurs ----------
   updateProfile(id: string, p: { firstName: string; lastName: string; phone: string; email?: string }) {
     const me = this.auth.user();
-    if (!me || (me.id !== id && !this.auth.can('clients') && !this.auth.can('admins'))) throw new ApiError('Action non autorisée.');
+    if (!me || (me.id !== id && !this.auth.isAdmin())) throw new ApiError('Action non autorisée.');
+    if (this.auth.isAdmin() && id === me.id && p.email && p.email.trim().toLowerCase() !== DEMO_ADMIN.email) {
+      throw new ApiError('L’identifiant administrateur est défini dans le code.');
+    }
     if (p.email && this.users().some(u => u.id !== id && u.email.toLowerCase() === p.email!.toLowerCase())) throw new ApiError('Cette adresse e-mail est déjà utilisée.');
     this.users.update(l => l.map(u => (u.id === id ? { ...u, firstName: p.firstName.trim(), lastName: p.lastName.trim(), phone: p.phone.trim(), email: (p.email ?? u.email).trim().toLowerCase() } : u)));
   }
   changePassword(id: string, current: string, next: string) {
     const u = this.user(id);
-    if (!u || this.auth.user()?.id !== id) throw new ApiError('Action non autorisée.');
+    if (!u || this.auth.user()?.id !== id || this.auth.isAdmin()) throw new ApiError('Action non autorisée.');
     if (u.passHash !== hashPassword(current)) throw new ApiError('Mot de passe actuel incorrect.');
     if (next.length < 8) throw new ApiError('Le nouveau mot de passe doit contenir au moins 8 caractères.');
     this.users.update(l => l.map(x => (x.id === id ? { ...x, passHash: hashPassword(next) } : x)));
@@ -226,30 +242,12 @@ export class Store {
   setUserActive(id: string, active: boolean) {
     const u = this.user(id);
     if (!u) return;
-    this.need(u.role === 'client' ? 'clients' : 'admins');
+    this.need();
     if (this.auth.user()?.id === id) throw new ApiError('Vous ne pouvez pas désactiver votre propre compte.');
     this.users.update(l => l.map(x => (x.id === id ? { ...x, active } : x)));
   }
-  setUserRole(id: string, role: User['role']) {
-    this.need('admins');
-    if (this.auth.user()?.id === id) throw new ApiError('Vous ne pouvez pas modifier votre propre rôle.');
-    this.users.update(l => l.map(x => (x.id === id ? { ...x, role } : x)));
-  }
-  createAdmin(a: { firstName: string; lastName: string; email: string; phone: string; role: User['role']; password: string }) {
-    this.need('admins');
-    if (this.users().some(u => u.email.toLowerCase() === a.email.toLowerCase())) throw new ApiError('Cette adresse e-mail est déjà utilisée.');
-    if (a.password.length < 8) throw new ApiError('Mot de passe : 8 caractères minimum.');
-    const u: User = { id: 'adm-' + Date.now(), firstName: a.firstName.trim(), lastName: a.lastName.trim(), email: a.email.trim().toLowerCase(), phone: a.phone.trim(), role: a.role,
-      active: true, createdAt: new Date().toISOString(), passHash: hashPassword(a.password) };
-    this.users.update(l => [...l, u]);
-  }
-  setAdminNote(id: string, text: string) { this.need('clients'); this.users.update(l => l.map(u => (u.id === id ? { ...u, adminNote: text } : u))); }
-  saveSettings(s: Settings) { this.need('settings'); this.settings.set(s); }
-  setRolePerms(role: Exclude<User['role'], 'client'>, perms: Perm[]) {
-    this.need('admins');
-    if (role === 'super_admin') return;
-    this.settings.update(s => ({ ...s, rolePerms: { ...s.rolePerms, [role]: perms } }));
-  }
+  setAdminNote(id: string, text: string) { this.need(); this.users.update(l => l.map(u => (u.id === id ? { ...u, adminNote: text } : u))); }
+  saveSettings(s: Settings) { this.need(); this.settings.set(s); }
 
   // ---------- agrégats ----------
   totalsRevenue(from: string, to: string) { return this.payments().filter(p => p.status === 'Confirmé' && p.date >= from && p.date <= to).reduce((s, p) => s + p.amount, 0); }

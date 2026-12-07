@@ -27,8 +27,9 @@ export class Login {
     try {
       const u = this.auth.login(this.email, this.pw, this.remember);
       const back = this.retour();
-      const safe = back && back.startsWith('/') && !back.startsWith('//') && (u.role === 'client' ? !back.startsWith('/admin') : back.startsWith('/admin'));
-      const destination = safe ? back! : u.role === 'client' ? '/espace' : '/admin';
+      const admin = u.email.toLowerCase() === 'admin@gmail.com';
+      const safe = back && back.startsWith('/') && !back.startsWith('//') && (admin ? back.startsWith('/admin') : !back.startsWith('/admin'));
+      const destination = safe ? back! : admin ? '/admin' : '/espace';
       this.toast.ok('Vous êtes connecté.');
       this.router.navigateByUrl(destination);
     } catch (e) { this.err.set((e as Error).message); }
