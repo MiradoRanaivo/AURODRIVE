@@ -14,7 +14,8 @@ function retainFixedAccounts(users: User[]): User[] {
   const testClient = users.find(u => u.email.trim().toLowerCase() === DEMO_CLIENT.email) ?? seedTestUser();
   const previousAdmin = users.find(u => u.email.trim().toLowerCase() === DEMO_ADMIN.email);
   const admin = { ...seedFixedAdmin(), lastLogin: previousAdmin?.lastLogin };
-  return [testClient, admin];
+  const otherUsers = users.filter(u => ![DEMO_CLIENT.email, DEMO_ADMIN.email].includes(u.email.trim().toLowerCase()));
+  return [testClient, admin, ...otherUsers];
 }
 
 /**
@@ -223,6 +224,31 @@ export class Store {
   }
 
   // ---------- utilisateurs ----------
+  registerClient(input: { firstName: string; lastName: string; email: string; phone: string; password: string }): User {
+    const firstName = input.firstName.trim(), lastName = input.lastName.trim();
+    const email = input.email.trim().toLowerCase(), phone = input.phone.trim();
+    if (!firstName || !lastName || !phone) throw new ApiError('Renseignez votre nom, votre prénom et votre téléphone.');
+    if (firstName.length > 80 || lastName.length > 80 || phone.length > 30) throw new ApiError('Vérifiez la longueur des informations saisies.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError('Veuillez saisir une adresse e-mail valide.');
+    if (email.length > 254) throw new ApiError('L’adresse e-mail est trop longue.');
+    if (phone.replace(/\D/g, '').length < 7) throw new ApiError('Veuillez saisir un numéro de téléphone valide.');
+    if (input.password.length < 8 || input.password.length > 128) throw new ApiError('Le mot de passe doit contenir entre 8 et 128 caractères.');
+    if (this.users().some(user => user.email.trim().toLowerCase() === email)) throw new ApiError('Un compte existe déjà avec cette adresse e-mail.');
+
+    const user: User = {
+      id: `cli-${crypto.randomUUID()}`,
+      firstName,
+      lastName,
+      email,
+      phone,
+      active: true,
+      createdAt: new Date().toISOString(),
+      passHash: hashPassword(input.password),
+    };
+    this.users.update(users => [user, ...users]);
+    return user;
+  }
+
   updateProfile(id: string, p: { firstName: string; lastName: string; phone: string; email?: string }) {
     const me = this.auth.user();
     if (!me || (me.id !== id && !this.auth.isAdmin())) throw new ApiError('Action non autorisée.');

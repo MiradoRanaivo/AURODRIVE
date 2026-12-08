@@ -1,61 +1,105 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { AuthService } from '../../../core/auth';
 import { Store } from '../../../core/store';
 import { Register } from './register.component';
+
+@Component({ template: '' })
+class LoginDestination {}
 
 describe('Register', () => {
   beforeEach(async () => {
     localStorage.removeItem('aurodrive.db.v1');
+    localStorage.removeItem('aurodrive.session');
+    sessionStorage.removeItem('aurodrive.session');
     await TestBed.configureTestingModule({
       imports: [Register],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: 'connexion', component: LoginDestination }])],
     }).compileComponents();
   });
 
-  it('should create', () => {
+  it('creates a client account, persists it, and sends the user to login', async () => {
     const fixture = TestBed.createComponent(Register);
+    const component = fixture.componentInstance;
+    const store = TestBed.inject(Store);
+    const auth = TestBed.inject(AuthService);
+    component.lastName = 'Rakoto';
+    component.firstName = 'Andry';
+    component.email = 'Andry.Rakoto@example.mg';
+    component.phone = '+261 34 00 000 00';
+    component.password = 'motdepasse123';
+    component.confirmation = 'motdepasse123';
+    component.acceptedTerms = true;
+
     fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
+    component.submit();
+    await fixture.whenStable();
+
+    const user = store.clients().find(client => client.email === 'andry.rakoto@example.mg');
+    expect(user).toBeTruthy();
+    expect(user?.firstName).toBe('Andry');
+    expect(user?.lastName).toBe('Rakoto');
+    expect(user?.passHash).not.toBe('motdepasse123');
+    expect(JSON.parse(localStorage.getItem('aurodrive.db.v1') ?? '{}').users)
+      .toContainEqual(expect.objectContaining({ email: 'andry.rakoto@example.mg' }));
+    expect(TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams['mail'])
+      .toBe('andry.rakoto@example.mg');
+
+    const reloadedStore = TestBed.runInInjectionContext(() => new Store());
+    expect(reloadedStore.clients().some(client => client.email === user?.email)).toBe(true);
+
+    const loggedInUser = auth.login('andry.rakoto@example.mg', 'motdepasse123', false);
+    expect(loggedInUser.id).toBe(user?.id);
+    expect(auth.isAdmin()).toBe(false);
   });
 
-  it('allows form entry but does not create an account or save the entered details', async () => {
+  it('rejects duplicate emails without creating another client', () => {
     const fixture = TestBed.createComponent(Register);
+    const component = fixture.componentInstance;
     const store = TestBed.inject(Store);
-    fixture.detectChanges();
-    const usersBefore = JSON.stringify(store.users());
-    const savedBefore = localStorage.getItem('aurodrive.db.v1');
+    const clientCount = store.clients().length;
+    component.firstName = 'Test';
+    component.lastName = 'Client';
+    component.email = 'TEST@gmail.com';
+    component.phone = '+261 34 00 000 00';
+    component.password = 'motdepasse123';
+    component.confirmation = 'motdepasse123';
+    component.acceptedTerms = true;
 
-    const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('h1')?.textContent).toContain('Créer un compte client');
-    expect(element.querySelector('form')).toBeNull();
-    const inputs = element.querySelectorAll<HTMLInputElement>('input');
-    expect(inputs.length).toBe(7);
-    expect([...inputs].every(input => !input.disabled && !input.readOnly)).toBe(true);
+    component.submit();
 
-    for (const [name, value] of Object.entries({
-      ln: 'Rakoto',
-      fn: 'Andry',
-      em: 'andry@example.mg',
-      ph: '+261340000000',
-      pw: 'motdepasse123',
-      cf: 'motdepasse123',
-    })) {
-      const input = element.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
-    const terms = element.querySelector<HTMLInputElement>('input[name="terms"]')!;
-    terms.checked = true;
-    terms.dispatchEvent(new Event('change'));
+    expect(component.error()).toContain('existe déjà');
+    expect(store.clients()).toHaveLength(clientCount);
+  });
 
-    const createButton = [...element.querySelectorAll('button')]
-      .find(button => button.textContent?.includes('Créer mon compte'));
-    expect(createButton).toBeTruthy();
-    expect(createButton?.disabled).toBe(false);
-    createButton?.click();
+  it('requires matching passwords and accepted terms', () => {
+    const fixture = TestBed.createComponent(Register);
+    const component = fixture.componentInstance;
+    const store = TestBed.inject(Store);
+    const clientCount = store.clients().length;
+    component.firstName = 'Andry';
+    component.lastName = 'Rakoto';
+    component.email = 'andry@example.mg';
+    component.phone = '+261 34 00 000 00';
+    component.password = 'motdepasse123';
+    component.confirmation = 'different123';
+    component.acceptedTerms = false;
 
-    await fixture.whenStable();
-    expect(JSON.stringify(store.users())).toBe(usersBefore);
-    expect(localStorage.getItem('aurodrive.db.v1')).toBe(savedBefore);
+    component.submit();
+
+    expect(component.error()).toContain('ne correspondent pas');
+    expect(store.clients()).toHaveLength(clientCount);
+  });
+
+  it('routes the fixed administrator and demo client to their respective roles', () => {
+    const auth = TestBed.inject(AuthService);
+
+    auth.login('admin@gmail.com', 'azerty', false);
+    expect(auth.isAdmin()).toBe(true);
+
+    auth.logout();
+    auth.login('test@gmail.com', 'azerty', false);
+    expect(auth.isAdmin()).toBe(false);
   });
 });

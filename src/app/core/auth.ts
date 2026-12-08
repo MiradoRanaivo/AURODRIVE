@@ -51,6 +51,10 @@ export class AuthService {
     return u;
   }
 
+  registerClient(input: { firstName: string; lastName: string; email: string; phone: string; password: string }): User {
+    return this.store().registerClient(input);
+  }
+
   logout() { localStorage.removeItem(SESSION); sessionStorage.removeItem(SESSION); this.uid.set(null); }
 
   /** Démo : génère un jeton local (en production, le lien est envoyé par e-mail par le backend). */
